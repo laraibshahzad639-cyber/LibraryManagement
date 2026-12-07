@@ -7,11 +7,14 @@ import {
   getActiveBorrowRecords,
   getBorrowBookById,
   myBorrowBook,
-  updateBoooksAvailableCopies,
+  updateBooksAvailableCopies,
   returnBorrowBook,
   getAllBorrowBooks,
+
   getOverdueBorrowRecords,
 } from './borrow.service.js';
+import { getAuditLogs } from '../auditlog/audit.log.service.js';
+import { addAuditLogs } from '../auditlog/audit.log.service.js';
 import { getBooksById } from '../book/book.service.js';
 import { check } from '@prisma/orm-postgres/contract-builder';
 import { error } from 'node:console';
@@ -37,14 +40,17 @@ export const addBorrowBooksController = async (req, res, next) => {
     if (checkBorrowRecord.length >= 3) {
       return errorMessage(res, 400, ' You can borrow maximum 3 books');
     }
+    if(role=='ADMIN'){
+      return errorMessage(res, 403, 'Admin cannot borrow books');
+    }
     if (getBooks.isRestricted === true) {
       return errorMessage(
-        res,
+        res,   
         403,
         " This book cann't be borrowed.! Restercited by Admin"
       );
     }
-
+     
     const bookAlreadyborrow = checkBorrowRecord.some(
       (Book) => Book.bookId == bookId
     );
@@ -69,18 +75,36 @@ export const addBorrowBooksController = async (req, res, next) => {
     if (!addBorrowedBook) {
       return errorMessage(res, 400, 'Books not borrowed');
     }
-    const availableCopies = getBooks.availableCopies - 1;
-    await updateBoooksAvailableCopies(bookId, availableCopies);
-    return sucessMessage(
-      res,
-      201,
-      'Books Borrowed successfully',
-      addBorrowedBook
-    );
+       const availableCopies = getBooks.availableCopies - 1;
+
+    await Promise.all([
+      updateBooksAvailableCopies(bookId, availableCopies), 
+      addAuditLogs({                                        
+        action: 'BORROW',
+        actorId: userId,
+        actorEmail: existingUser.email,
+        entity: 'BORROW_RECORD',
+        entityId: bookId,
+        oldValues: {
+          availableCopies: getBooks.availableCopies,
+          borrowedAt: BorrowedData.borrowedAt,
+          dueDate: BorrowedData.dueDate,
+        },
+        newValues: {
+          availableCopies: availableCopies,
+          borrowedAt: borrowedAt,
+          dueDate: dueDate,
+        },
+      }),
+    
+    ]);
+
+    return sucessMessage(res, 201, 'Books borrowed sucessfully', addBorrowedBook);
   } catch (error) {
     next(error);
   }
-};
+}
+
 export const getMyBorowBooksController = async (req, res, next) => {
   try {
     const userId = req.user.userId;
@@ -151,6 +175,21 @@ export const returnBorrowBooksController = async (req, res, next) => {
     const availableCopies = book.availableCopies + 1;
 
     await updateBoooksAvailableCopies(BorrowRecord.bookId, availableCopies);
+    await addAuditLogs({
+      action:'RETURN',
+      actorId:userId,
+      actorEmail:userId.email,
+      entity:'BORROW_RECORD',
+      entityId:BorrowRecord.bookId,
+      oldValues:{
+        availableCopies:book.availableCopies,
+        returnedAt:BorrowRecord.returnedAt
+      },
+      newValues:{
+        availableCopies:availableCopies,
+        returnedAt:new Date()
+      }
+    })
 
     return sucessMessage(res, 200, 'Book returned successfully', {
       status: 'RETURNED',

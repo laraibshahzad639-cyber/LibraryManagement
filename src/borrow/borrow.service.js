@@ -1,6 +1,7 @@
 import { db } from '../prisma/db.ts';
 
 export const addBorrowBooks = async (data) => {
+  
   return await db.orm.public.BorrowRecord.create(data);
 };
 
@@ -11,7 +12,7 @@ export const getActiveBorrowRecords = async (userId) => {
   }).all();
 };
 
-export const updateBoooksAvailableCopies = async (bookId, availableCopies) => {
+export const updateBooksAvailableCopies = async (bookId, availableCopies) => {
   return await db.orm.public.Book.where({ id: bookId }).update({
     availableCopies,
   });

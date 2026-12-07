@@ -3,6 +3,7 @@ import { getMyUsers, loginUser, registerUser } from './auth.service.js';
 import jwt from 'jsonwebtoken';
 import argon2 from 'argon2';
 import { sucessMessage } from '../utils/sucessMessage.js';
+import { addAuditLogs } from '../auditlog/audit.log.service.js';
 
 export const registerUserController = async (req, res, next) => {
   try {
@@ -30,6 +31,23 @@ export const registerUserController = async (req, res, next) => {
       password: hashedPassword,
     });
     const { password: _password, ...safeUser } = user;
+
+    await addAuditLogs({
+      action:'CREATE',
+      actorId:user.id,
+      actorEmail:user.email,
+      entity:'USER',
+      entityId:user.id,
+      oldValues:{
+        name:name,
+        email:normalizeEmail,
+
+      },newValues:{
+        name:name,
+        email:normalizeEmail,
+      }
+    })
+      
     return sucessMessage(res, 201, 'User register sucessfully', safeUser);
   } catch (error) {
     console.log('check error', error);

@@ -9,6 +9,43 @@ enum BorrowStatus {
   BORROWED
   RETURNED
 }
+enum AuditAction{
+  CREATE
+  UPDATE
+  REGISTER
+  DELETE
+  BORROW
+  RETURN
+  LOGIN
+  ROLE_CHANGE
+  STATUS_CHANGE
+
+}
+enum AuditEntity{
+  USER
+  BOOK
+  BORROW_RECORD
+  CATEGORY
+}
+model AuditLog {
+  id         String      @id @onCreate(uuid())
+  actorId    String?  
+
+  actorEmail String?     
+  action     AuditAction 
+  entity     AuditEntity 
+  entityId   String     
+  oldValues  Json?       
+  newValues  Json?       
+   
+  createdAt  DateTime    @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId])
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
 
 model User {
   id            String         @id @onCreate(uuid())
@@ -19,6 +56,7 @@ model User {
   isActive      Boolean        @default(true)
   createdAt     DateTime       @default(now())
   borrowRecords BorrowRecord[]
+  auditLogs     AuditLog[]
 }
 
 model Category {

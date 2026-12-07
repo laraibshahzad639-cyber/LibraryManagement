@@ -4,6 +4,10 @@
   "target": "postgres",
   "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
   "roots": {
+    "AuditLog": {
+      "model": "AuditLog",
+      "namespace": "public"
+    },
     "Book": {
       "model": "Book",
       "namespace": "public"
@@ -25,6 +29,68 @@
     "namespaces": {
       "public": {
         "enum": {
+          "AuditAction": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "CREATE",
+                "value": "CREATE"
+              },
+              {
+                "name": "UPDATE",
+                "value": "UPDATE"
+              },
+              {
+                "name": "REGISTER",
+                "value": "REGISTER"
+              },
+              {
+                "name": "DELETE",
+                "value": "DELETE"
+              },
+              {
+                "name": "BORROW",
+                "value": "BORROW"
+              },
+              {
+                "name": "RETURN",
+                "value": "RETURN"
+              },
+              {
+                "name": "LOGIN",
+                "value": "LOGIN"
+              },
+              {
+                "name": "ROLE_CHANGE",
+                "value": "ROLE_CHANGE"
+              },
+              {
+                "name": "STATUS_CHANGE",
+                "value": "STATUS_CHANGE"
+              }
+            ]
+          },
+          "AuditEntity": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "USER",
+                "value": "USER"
+              },
+              {
+                "name": "BOOK",
+                "value": "BOOK"
+              },
+              {
+                "name": "BORROW_RECORD",
+                "value": "BORROW_RECORD"
+              },
+              {
+                "name": "CATEGORY",
+                "value": "CATEGORY"
+              }
+            ]
+          },
           "BorrowStatus": {
             "codecId": "pg/text@1",
             "members": [
@@ -53,6 +119,139 @@
           }
         },
         "models": {
+          "AuditLog": {
+            "fields": {
+              "action": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "AuditAction",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "actorEmail": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "actorId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "entity": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "AuditEntity",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "entityId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "newValues": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/json@1",
+                  "kind": "scalar"
+                }
+              },
+              "oldValues": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/json@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "actor": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "actorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "action": {
+                  "column": "action"
+                },
+                "actorEmail": {
+                  "column": "actorEmail"
+                },
+                "actorId": {
+                  "column": "actorId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "entity": {
+                  "column": "entity"
+                },
+                "entityId": {
+                  "column": "entityId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "newValues": {
+                  "column": "newValues"
+                },
+                "oldValues": {
+                  "column": "oldValues"
+                }
+              },
+              "namespaceId": "public",
+              "table": "AuditLog"
+            }
+          },
           "Book": {
             "fields": {
               "author": {
@@ -133,8 +332,12 @@
               "borrowRecords": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["bookId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "bookId"
+                  ]
                 },
                 "to": {
                   "model": "BorrowRecord",
@@ -145,8 +348,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["categoryId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "categoryId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Category",
@@ -273,8 +480,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["bookId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "bookId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Book",
@@ -285,8 +496,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["userId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "User",
@@ -363,8 +578,12 @@
               "books": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["categoryId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "categoryId"
+                  ]
                 },
                 "to": {
                   "model": "Book",
@@ -453,11 +672,30 @@
               }
             },
             "relations": {
+              "auditLogs": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "actorId"
+                  ]
+                },
+                "to": {
+                  "model": "AuditLog",
+                  "namespace": "public"
+                }
+              },
               "borrowRecords": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["userId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
                 },
                 "to": {
                   "model": "BorrowRecord",
@@ -502,6 +740,141 @@
       "public": {
         "entries": {
           "table": {
+            "AuditLog": {
+              "checks": [
+                {
+                  "expression": "\"action\" IN ('CREATE', 'UPDATE', 'REGISTER', 'DELETE', 'BORROW', 'RETURN', 'LOGIN', 'ROLE_CHANGE', 'STATUS_CHANGE')",
+                  "name": "AuditLog_action_check_f8314f1a",
+                  "prefix": "AuditLog_action_check"
+                },
+                {
+                  "expression": "\"entity\" IN ('USER', 'BOOK', 'BORROW_RECORD', 'CATEGORY')",
+                  "name": "AuditLog_entity_check_2b584793",
+                  "prefix": "AuditLog_entity_check"
+                }
+              ],
+              "columns": {
+                "action": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "AuditAction",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "actorEmail": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "actorId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "entity": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "AuditEntity",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "entityId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "newValues": {
+                  "codecId": "pg/json@1",
+                  "dataType": "pg/json",
+                  "nullable": true
+                },
+                "oldValues": {
+                  "codecId": "pg/json@1",
+                  "dataType": "pg/json",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "AuditLog_actorId_idx_a58f6b4b"
+                  },
+                  "onDelete": "setNull",
+                  "source": {
+                    "columns": [
+                      "actorId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "AuditLog"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "actorId"
+                  ],
+                  "name": "AuditLog_actorId_idx_a58f6b4b",
+                  "prefix": "AuditLog_actorId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "createdAt"
+                  ],
+                  "name": "AuditLog_createdAt_idx_9575dbd7",
+                  "prefix": "AuditLog_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "entity",
+                    "entityId"
+                  ],
+                  "name": "AuditLog_entity_entityId_idx_efadd7fc",
+                  "prefix": "AuditLog_entity_entityId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "Book": {
               "columns": {
                 "author": {
@@ -573,12 +946,16 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["categoryId"],
+                    "columns": [
+                      "categoryId"
+                    ],
                     "namespaceId": "public",
                     "tableName": "Book"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "public",
                     "tableName": "Category"
                   }
@@ -586,18 +963,24 @@
               ],
               "indexes": [
                 {
-                  "columns": ["categoryId"],
+                  "columns": [
+                    "categoryId"
+                  ],
                   "name": "Book_categoryId_idx_15c304f2",
                   "prefix": "Book_categoryId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": [
                 {
-                  "columns": ["isbn"]
+                  "columns": [
+                    "isbn"
+                  ]
                 }
               ]
             },
@@ -688,12 +1071,16 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["userId"],
+                    "columns": [
+                      "userId"
+                    ],
                     "namespaceId": "public",
                     "tableName": "BorrowRecord"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "public",
                     "tableName": "User"
                   }
@@ -704,12 +1091,16 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["bookId"],
+                    "columns": [
+                      "bookId"
+                    ],
                     "namespaceId": "public",
                     "tableName": "BorrowRecord"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "public",
                     "tableName": "Book"
                   }
@@ -717,20 +1108,26 @@
               ],
               "indexes": [
                 {
-                  "columns": ["bookId"],
+                  "columns": [
+                    "bookId"
+                  ],
                   "name": "BorrowRecord_bookId_idx_3eec38a3",
                   "prefix": "BorrowRecord_bookId_idx",
                   "unique": false
                 },
                 {
-                  "columns": ["userId"],
+                  "columns": [
+                    "userId"
+                  ],
                   "name": "BorrowRecord_userId_idx_a489d58a",
                   "prefix": "BorrowRecord_userId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -767,11 +1164,15 @@
               "foreignKeys": [],
               "indexes": [],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": [
                 {
-                  "columns": ["name"]
+                  "columns": [
+                    "name"
+                  ]
                 }
               ]
             },
@@ -844,23 +1245,56 @@
               "foreignKeys": [],
               "indexes": [],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": [
                 {
-                  "columns": ["email"]
+                  "columns": [
+                    "email"
+                  ]
                 }
               ]
             }
           },
           "valueSet": {
+            "AuditAction": {
+              "kind": "valueSet",
+              "values": [
+                "CREATE",
+                "UPDATE",
+                "REGISTER",
+                "DELETE",
+                "BORROW",
+                "RETURN",
+                "LOGIN",
+                "ROLE_CHANGE",
+                "STATUS_CHANGE"
+              ]
+            },
+            "AuditEntity": {
+              "kind": "valueSet",
+              "values": [
+                "USER",
+                "BOOK",
+                "BORROW_RECORD",
+                "CATEGORY"
+              ]
+            },
             "BorrowStatus": {
               "kind": "valueSet",
-              "values": ["BORROWED", "RETURNED"]
+              "values": [
+                "BORROWED",
+                "RETURNED"
+              ]
             },
             "Role": {
               "kind": "valueSet",
-              "values": ["ADMIN", "USER"]
+              "values": [
+                "ADMIN",
+                "USER"
+              ]
             }
           }
         },
@@ -868,12 +1302,23 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "845a7eba0b0e32c9ddc6179dfe70efcebdc28578931ee1ed7dec0db2e9135c6b"
+    "storageHash": "d05029cb356adf05c73e93e5eeb8f4db868999efd0a91803f53f3646ffb1c3ae"
   },
   "execution": {
-    "executionHash": "3b1f244c414c9d87ca8ac2b266cf6bc58c481e6e835397a65ad5e8c3c7e77b4c",
+    "executionHash": "b5c0947dacbe6e62e44d09102569941a0bdc96702b9b1fa63eb46a12b9d921cc",
     "mutations": {
       "defaults": [
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "AuditLog",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
         {
           "onCreate": {
             "id": "uuidv4",

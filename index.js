@@ -9,6 +9,7 @@ import { router1 } from './src/book/book.route.js';
 import { CategoryRoute } from './src/category/category.route.js';
 import { borrowRoute } from './src/borrow/borrow.route.js';
 import { dashboardRoute } from './src/dashboard/dashboard.route.js';
+import { auditRoute } from './src/auditlog/audit.log.route.js';
 
 dotenv.config();
 const app = express();
@@ -20,6 +21,7 @@ app.use('/api/books', router1);
 app.use('/api/categories', CategoryRoute);
 app.use('/api/borrow', borrowRoute);
 app.use('/api/dashboard', dashboardRoute);
+app.use('/api/audit', auditRoute);
 app.use(notFoundMiddleware);
 app.use(errorhandlerMiddleware);
 
