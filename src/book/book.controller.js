@@ -2,6 +2,7 @@ import { errorMessage } from '../utils/errorMessage.js';
 import { addBooks, getAllBooks, getBooksById } from './book.service.js';
 import { sucessMessage } from '../utils/sucessMessage.js';
 import { createDataTypeLookup } from '@prisma/orm-postgres/components';
+import { addAuditLogs } from '../auditlog/audit.log.service.js';
 
 export const AddBooksController = async (req, res, next) => {
   try {
@@ -9,6 +10,7 @@ export const AddBooksController = async (req, res, next) => {
       req.body;
     const ISBN = Number(isbn);
     const availableCopies = Number(totalCopies);
+    console.log('availableCopies:', availableCopies);
     console.log(ISBN);
     if (
       typeof title !== 'string' ||
@@ -39,7 +41,7 @@ export const AddBooksController = async (req, res, next) => {
     if (!addBook) {
       return errorMessage(res, 400, 'Books not added ');
     }
-
+      
     return sucessMessage(res, 201, 'Books Added Sucessfully', addBook);
   } catch (error) {
     console.log('Check error', error.message);
@@ -70,6 +72,7 @@ export const getAllBooksController = async (req, res, next) => {
     });
 
     if (!books || books.length === 0) {
+   
       return errorMessage(res, 404, 'Books not found');
     }
 

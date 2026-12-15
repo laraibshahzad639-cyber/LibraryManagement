@@ -1,27 +1,34 @@
-import { getAuditLogs } from './audit.log.service.js';
+import { addAuditLogs, getAuditLogs } from './audit.log.service.js';
 import { errorMessage } from '../utils/errorMessage.js';
 import { sucessMessage } from '../utils/sucessMessage.js';
 export const getAllAuditLogsController = async (req, res, next) => {
   try {
+
+    const { page, limit } = req.query;
+
+    const page1 = Number(page) || 1;
+    const limit1 = Number(limit) || 10;
+
     const role = req.user.role;
-    if (role !== 'ADMIN') {
-      return errorMessage(
-        res,
-        403,
-        'Access deniesd only admin can acess audit logs'
-      );
-    }
-    const auditLogs = await getAuditLogs();
-    if (!auditLogs || auditLogs.length == 0) {
+    const userId=req.user.userId
+  
+    const auditLogs = await getAuditLogs(page1, limit1,role,userId);
+    console.log("check auditlogs",auditLogs)
+
+    if (!auditLogs || auditLogs.length === 0) {
+      console.log("check error")
       return errorMessage(res, 404, 'Audit Logs not found');
     }
+
     return sucessMessage(
       res,
       200,
-      'Audit Logs fetched sucessfully ',
+      'Audit Logs fetched successfully',
       auditLogs
     );
+
   } catch (error) {
     next(error);
   }
 };
+

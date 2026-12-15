@@ -49,5 +49,6 @@ export const deleteUsers = async (id, role) => {
   return await db.orm.public.User.where({ id, role }).delete();
 };
 export const UsersStatus = async (id, isActive) => {
+  
   return await db.orm.public.User.where({ id }).update({ isActive });
 };

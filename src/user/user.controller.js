@@ -6,7 +6,7 @@ import {
   getUsersById,
   UsersStatus,
 } from './user.service.js';
-
+import { addAuditLogs } from '../auditlog/audit.log.service.js';
 export const getUsersController = async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -18,6 +18,8 @@ export const getUsersController = async (req, res, next) => {
 
     const users = await getUsersById(id);
     if (!users) {
+   
+
       return errorMessage(res, 404, 'Users not found');
     }
 
@@ -61,9 +63,27 @@ export const deleteUsersController = async (req, res, next) => {
     const role = req.user.role;
     const users = await getUsersById(id, role);
     if (!users) {
+     await addAuditLogs({
+      action:'DELETE',
+      actorId:req.user.userId,
+      actorEmail:req.user.email,
+        entity:'USER',
+        entityId:req.user.userId,
+        outcome:'FAILURE'
+
+    })
       return errorMessage(res, 404, 'Users not found ');
     }
     const deletedUser = await deleteUsers(id);
+    await addAuditLogs({
+      action:'DELETE',
+      actorId:req.user.userId,
+      actorEmail:req.user.email,
+        entity:'USER',
+        entityId:req.user.userId,
+        outcome:'FAILURE'
+
+    })
     return sucessMessage(res, 200, 'Users Deleted Sucessfully ', deleteUsers);
   } catch (error) {
     console.log('check error', error);
@@ -79,23 +99,49 @@ export const UsersSatusController = async (req, res, next) => {
     const user = await getUsersById(id);
 
     if (!user) {
+    
+   
       return errorMessage(res, 404, 'User not found');
     }
 
-    if (id === userId) {
+    if (id == userId) {
+      await addAuditLogs({
+        action:'STATUS_CHANGE',
+        actorId:userId,
+        actorEmail:user.email,
+        entity:'USER',
+        entityId:user.id,
+        outcome:'FAILURE'
+
+
+      })
       return errorMessage(res, 400, 'You cannot deactivate your own account');
     }
-
-    if (isActive === 'true' && isActive === 'false') {
-      return errorMessage(res, 400, ' isActive must be true  or false');
-    }
-    if (typeof isActive !== 'string') {
-      return errorMessage(res, 400, 'isActive must be boolean');
-    }
+if (isActive !== 'true' && isActive !== 'false') {
+  await addAuditLogs({
+    action:'STATUS_CHANGE',
+    actorId:userId,
+    actorEmail:user.email,
+    entity:'USER',
+    entityId:user.id,
+    outcome:'FAILURE'
+  })
+  return errorMessage(res, 400, 'isActive must be true or false');
+}
+    
 
     const deactiveUser = await UsersStatus(id, isActive);
-
-    return sucessMessage(
+    await addAuditLogs({
+      action:'STATUS_CHANGE',
+      actorId:userId,
+      actorEmail:user.email,
+      entity:'USER',
+      entityId:user.id,
+      outcome:'SUCCESS'
+    })
+      
+    
+ return sucessMessage(
       res,
       200,
       'User status updated successfully',
@@ -105,4 +151,5 @@ export const UsersSatusController = async (req, res, next) => {
     console.log('check error', error);
     next(error);
   }
-};
+}
+

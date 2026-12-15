@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'d05029cb356adf05c73e93e5eeb8f4db868999efd0a91803f53f3646ffb1c3ae'>;
+  StorageHashBase<'d1593ed886e5d44396619c1a9cce43dff38e99ca6e31b178a97efc9711cdc63b'>;
 export type ExecutionHash =
   ExecutionHashBase<'b5c0947dacbe6e62e44d09102569941a0bdc96702b9b1fa63eb46a12b9d921cc'>;
 export type ProfileHash =
@@ -305,6 +305,10 @@ type FieldTypeOverrides = {
           readonly output: 'USER' | 'BOOK' | 'BORROW_RECORD' | 'CATEGORY';
           readonly input: 'USER' | 'BOOK' | 'BORROW_RECORD' | 'CATEGORY';
         };
+        readonly outcome: {
+          readonly output: 'SUCCESS' | 'FAILURE';
+          readonly input: 'SUCCESS' | 'FAILURE';
+        };
       };
       readonly BorrowRecord: {
         readonly status: {
@@ -363,6 +367,10 @@ type ColumnTypeOverrides = {
         readonly output: 'USER' | 'BOOK' | 'BORROW_RECORD' | 'CATEGORY';
         readonly input: 'USER' | 'BOOK' | 'BORROW_RECORD' | 'CATEGORY';
       };
+      readonly outcome: {
+        readonly output: 'SUCCESS' | 'FAILURE';
+        readonly input: 'SUCCESS' | 'FAILURE';
+      };
     };
     readonly BorrowRecord: {
       readonly status: {
@@ -399,8 +407,7 @@ export namespace Models {
     entity: FieldOutputTypes['public']['AuditLog']['entity'];
     entityId: FieldOutputTypes['public']['AuditLog']['entityId'];
     id: FieldOutputTypes['public']['AuditLog']['id'];
-    newValues: FieldOutputTypes['public']['AuditLog']['newValues'];
-    oldValues: FieldOutputTypes['public']['AuditLog']['oldValues'];
+    outcome: FieldOutputTypes['public']['AuditLog']['outcome'];
     actor: public_User | null;
     readonly [RelationKeys]?: 'actor';
   };
@@ -528,16 +535,10 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly newValues: {
-                  readonly dataType: 'pg/json';
-                  readonly codecId: 'pg/json@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly oldValues: {
-                  readonly dataType: 'pg/json';
-                  readonly codecId: 'pg/json@1';
-                  readonly nullable: true;
+                readonly outcome: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
                   readonly many: false;
                 };
               };
@@ -890,6 +891,10 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['USER', 'BOOK', 'BORROW_RECORD', 'CATEGORY'];
             };
+            readonly AuditOutcome: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['SUCCESS', 'FAILURE'];
+            };
             readonly BorrowStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly ['BORROWED', 'RETURNED'];
@@ -956,13 +961,9 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly newValues: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
-              };
-              readonly oldValues: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              readonly outcome: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
             };
             readonly relations: {
@@ -987,8 +988,7 @@ type ContractBase = Omit<
                 readonly entity: { readonly column: 'entity' };
                 readonly entityId: { readonly column: 'entityId' };
                 readonly id: { readonly column: 'id' };
-                readonly newValues: { readonly column: 'newValues' };
-                readonly oldValues: { readonly column: 'oldValues' };
+                readonly outcome: { readonly column: 'outcome' };
               };
             };
           };
@@ -1309,6 +1309,13 @@ type ContractBase = Omit<
               { readonly name: 'CATEGORY'; readonly value: 'CATEGORY' },
             ];
           };
+          readonly AuditOutcome: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'SUCCESS'; readonly value: 'SUCCESS' },
+              { readonly name: 'FAILURE'; readonly value: 'FAILURE' },
+            ];
+          };
           readonly BorrowStatus: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -1341,6 +1348,10 @@ type ContractBase = Omit<
             { readonly name: 'BOOK'; readonly value: 'BOOK' },
             { readonly name: 'BORROW_RECORD'; readonly value: 'BORROW_RECORD' },
             { readonly name: 'CATEGORY'; readonly value: 'CATEGORY' },
+          ];
+          readonly AuditOutcome: readonly [
+            { readonly name: 'SUCCESS'; readonly value: 'SUCCESS' },
+            { readonly name: 'FAILURE'; readonly value: 'FAILURE' },
           ];
           readonly BorrowStatus: readonly [
             { readonly name: 'BORROWED'; readonly value: 'BORROWED' },

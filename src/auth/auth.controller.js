@@ -32,21 +32,16 @@ export const registerUserController = async (req, res, next) => {
     });
     const { password: _password, ...safeUser } = user;
 
-    await addAuditLogs({
-      action:'CREATE',
-      actorId:user.id,
-      actorEmail:user.email,
-      entity:'USER',
-      entityId:user.id,
-      oldValues:{
-        name:name,
-        email:normalizeEmail,
+  await addAuditLogs({
+  actorId: user.id,
+  actorEmail: user.email,
+  action: 'REGISTER',
+  entity: 'USER',
+  entityId: user.id,
+  outcome: 'SUCCESS'
 
-      },newValues:{
-        name:name,
-        email:normalizeEmail,
-      }
-    })
+
+});
       
     return sucessMessage(res, 201, 'User register sucessfully', safeUser);
   } catch (error) {
@@ -80,6 +75,15 @@ export const loginUserController = async (req, res, next) => {
     }
 
     if (!user.isActive) {
+      await addAuditLogs({
+         actorId: user.id,
+     actorEmail: user.email,
+     action: 'STATUS_CHANGE',
+      entity: 'USER',
+      entityId: user.id,
+      outcome: 'FAILURE'
+
+      })
       return errorMessage(res, 403, 'Your account has been deactivated');
     }
 
@@ -104,7 +108,15 @@ export const loginUserController = async (req, res, next) => {
       path: '/',
     });
     const { password: _password, ...safeUser } = user;
+     await addAuditLogs({
+      action:'LOGIN',
+      actorEmail:normalizeEmail,
+          actorId: user.id,
+          entity: 'USER',
+        entityId: user.id,
+        outcome: 'SUCCESS'
 
+     })
     return sucessMessage(res, 200, 'Login successful', {
       user: safeUser,
     });
@@ -122,6 +134,9 @@ export const logoutUserController = async (req, res, next) => {
       maxAge: 2 * 24 * 60 * 60 * 1000,
       path: '/',
     });
+    await addAuditLogs({
+      action:'  LOGOUT'
+    })
     return sucessMessage(res, 200, 'logout sucessfull');
   } catch (error) {
     next(error);

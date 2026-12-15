@@ -41,6 +41,7 @@ export const getBorrowBookById = async (id) => {
   return await db.orm.public.BorrowRecord.where({ id }).first();
 };
 export const returnBorrowBook = async (id) => {
+
   return db.orm.public.BorrowRecord.where({ id }).update({
     status: 'RETURNED',
     returnedAt: new Date(),

@@ -9,7 +9,14 @@ enum BorrowStatus {
   BORROWED
   RETURNED
 }
-enum AuditAction{
+enum AuditOutcome{
+  
+  SUCCESS
+  FAILURE
+}
+
+enum AuditAction {
+
   CREATE
   UPDATE
   REGISTER
@@ -19,26 +26,26 @@ enum AuditAction{
   LOGIN
   ROLE_CHANGE
   STATUS_CHANGE
-
 }
-enum AuditEntity{
+
+enum AuditEntity {
   USER
   BOOK
   BORROW_RECORD
   CATEGORY
 }
-model AuditLog {
-  id         String      @id @onCreate(uuid())
-  actorId    String?  
 
-  actorEmail String?     
-  action     AuditAction 
-  entity     AuditEntity 
-  entityId   String     
-  oldValues  Json?       
-  newValues  Json?       
-   
-  createdAt  DateTime    @default(now())
+model AuditLog {
+  id      String  @id @onCreate(uuid())
+  actorId String?
+
+  actorEmail String?
+  action     AuditAction
+  entity     AuditEntity
+  entityId   String
+  outcome    AuditOutcome
+
+  createdAt DateTime @default(now())
 
   actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
 
