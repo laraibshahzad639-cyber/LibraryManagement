@@ -1,6 +1,6 @@
 export const buildPaginationMeta = (totalRecords, page, limit) => {
   const totalPages = Math.ceil(totalRecords / limit);
-                    //          50 / 10 = 5
+  //          50 / 10 = 5
 
   return {
     totalRecords,

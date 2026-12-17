@@ -9,14 +9,13 @@ enum BorrowStatus {
   BORROWED
   RETURNED
 }
-enum AuditOutcome{
-  
+
+enum AuditOutcome {
   SUCCESS
   FAILURE
 }
 
 enum AuditAction {
-
   CREATE
   UPDATE
   REGISTER
@@ -61,6 +60,7 @@ model User {
   password      String
   role          Role           @default(USER)
   isActive      Boolean        @default(true)
+  isDeleted     Boolean        @default(false)
   createdAt     DateTime       @default(now())
   borrowRecords BorrowRecord[]
   auditLogs     AuditLog[]

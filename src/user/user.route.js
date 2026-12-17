@@ -15,7 +15,7 @@ router.delete('/:id', authenticationMiddleware, isAdmin, deleteUsersController);
 router.patch(
   '/:id/status',
   authenticationMiddleware,
-isAdmin,
+  isAdmin,
   UsersSatusController
 );
 export { router };

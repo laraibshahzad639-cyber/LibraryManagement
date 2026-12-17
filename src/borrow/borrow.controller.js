@@ -10,7 +10,6 @@ import {
   updateBooksAvailableCopies,
   returnBorrowBook,
   getAllBorrowBooks,
-
   getOverdueBorrowRecords,
 } from './borrow.service.js';
 import { getAuditLogs } from '../auditlog/audit.log.service.js';
@@ -21,7 +20,6 @@ import { error } from 'node:console';
 
 export const addBorrowBooksController = async (req, res, next) => {
   try {
-    
     const { bookId } = req.params;
 
     const role = req.user.role;
@@ -40,38 +38,39 @@ export const addBorrowBooksController = async (req, res, next) => {
     const checkBorrowRecord = await getActiveBorrowRecords(userId);
     if (checkBorrowRecord.length >= 3) {
       await addAuditLogs({
-        action:'BORROW',
-        actorId:userId,
-        actorEmail:existingUser.email,
-        entity:'BORROW_RECORD',
-        entityId:bookId,
-        outcome:'FAILURE'
-      })
+        action: 'BORROW',
+
+        actorId: userId,
+        actorEmail: existingUser.email,
+        entity: 'BORROW_RECORD',
+        entityId: bookId,
+        outcome: 'FAILURE',
+      });
       return errorMessage(res, 400, ' You can borrow maximum 3 books');
     }
-    if(role=='ADMIN'){
+    if (role == 'ADMIN') {
       return errorMessage(res, 403, 'Admin cannot borrow books');
     }
     if (getBooks.isRestricted === true) {
       return errorMessage(
-        res,   
+        res,
         403,
         " This book cann't be borrowed.! Restercited by Admin"
       );
     }
-     
+
     const bookAlreadyborrow = checkBorrowRecord.some(
       (Book) => Book.bookId == bookId
     );
     if (bookAlreadyborrow) {
       await addAuditLogs({
-        action:'BORROW',
-        actorId:userId,
-        actorEmail:existingUser.email,
-        entity:'BORROW_RECORD',
-        entityId:bookId,
-        outcome:'FAILURE'
-      })
+        action: 'BORROW',
+        actorId: userId,
+        actorEmail: existingUser.email,
+        entity: 'BORROW_RECORD',
+        entityId: bookId,
+        outcome: 'FAILURE',
+      });
       return errorMessage(res, 400, 'Book already borrowed');
     }
 
@@ -86,48 +85,59 @@ export const addBorrowBooksController = async (req, res, next) => {
       bookId,
       borrowedAt,
       status: 'BORROWED',
-  
+
       dueDate,
     };
+
     const addBorrowedBook = await addBorrowBooks(BorrowedData);
     if (!addBorrowedBook) {
       await addAuditLogs({
-        action:'BORROW',
-        actorId:userId,
-        actorEmail:existingUser.email,
-        entity:'BORROW_RECORD',
-        entityId:bookId,
-        outcome:'FAILURE'
-      })
+        action: 'BORROW',
+        actorId: userId,
+        actorEmail: existingUser.email,
+        entity: 'BORROW_RECORD',
+        entityId: bookId,
+        outcome: 'FAILURE',
+        oldValues: {
+          bookId: previousBorrow?.bookId,
+          bookTitle: previousBorrow?.title,
+          borrowedAt: previousBorrow?.borrowedAt,
+          dueDate: previousBorrow?.dueDate,
+        },
+        newValues: {
+          bookId: addBorrowedBook.bookId,
+          bookTitle: getBooks.title,
+          borrowedAt: addBorrowedBook.borrowedAt,
+          dueDate: addBorrowedBook.dueDate,
+          status: addBorrowedBook.status,
+        },
+      });
       return errorMessage(res, 400, 'Books not borrowed');
     }
-       const availableCopies = getBooks.availableCopies- 1;
-      
-      
-      
-       
+    const availableCopies = getBooks.availableCopies - 1;
+
     await Promise.all([
-      updateBooksAvailableCopies(bookId, availableCopies), 
-      addAuditLogs({                                        
+      updateBooksAvailableCopies(bookId, availableCopies),
+      addAuditLogs({
         action: 'BORROW',
         actorId: userId,
         actorEmail: existingUser.email,
         entity: 'BORROW_RECORD',
         entityId: addBorrowedBook.id,
         outcome: 'SUCCESS',
-   
-      
-
-      }
-      ),
+      }),
     ]);
 
-
-    return sucessMessage(res, 201, 'Books borrowed sucessfully', addBorrowedBook);
+    return sucessMessage(
+      res,
+      201,
+      'Books borrowed sucessfully',
+      addBorrowedBook
+    );
   } catch (error) {
     next(error);
   }
-}
+};
 
 export const getMyBorowBooksController = async (req, res, next) => {
   try {
@@ -177,47 +187,48 @@ export const returnBorrowBooksController = async (req, res, next) => {
   try {
     const { id } = req.params;
     const userId = req.user.userId;
- 
-    const existingUsers=await getUsersById(userId);
-    if(!existingUsers){
-      return errorMessage(res,404,'User not found');}
+
+    const existingUsers = await getUsersById(userId);
+    if (!existingUsers) {
+      return errorMessage(res, 404, 'User not found');
+    }
 
     const BorrowRecord = await getBorrowBookById(id);
 
     if (!BorrowRecord) {
       await addAuditLogs({
-        action:'RETURN',
-        actorId:userId,
-        actorEmail:existingUsers.email,
-        entity:'BORROW_RECORD',
-        entityId:id,
-        outcome:'FAILURE'
-      })
+        action: 'RETURN',
+        actorId: userId,
+        actorEmail: existingUsers.email,
+        entity: 'BORROW_RECORD',
+        entityId: id,
+        outcome: 'FAILURE',
+      });
 
       return errorMessage(res, 404, 'Borrow Record doesnot exist');
     }
 
     if (BorrowRecord.userId !== userId) {
       await addAuditLogs({
-        action:'RETURN',
-        actorId:userId,
-        actorEmail:existingUsers.email,
-        entity:'BORROW_RECORD',
-        entityId:id,
-        outcome:'FAILURE'
-      })
+        action: 'RETURN',
+        actorId: userId,
+        actorEmail: existingUsers.email,
+        entity: 'BORROW_RECORD',
+        entityId: id,
+        outcome: 'FAILURE',
+      });
       return errorMessage(res, 403, 'You can return only your own books');
     }
 
     if (BorrowRecord.status === 'RETURNED') {
       await addAuditLogs({
-        action:'RETURN',
-        actorId:userId,
-        actorEmail:existingUsers.email,
-        entity:'BORROW_RECORD',
-        entityId:id,
-        outcome:'FAILURE'
-      })  
+        action: 'RETURN',
+        actorId: userId,
+        actorEmail: existingUsers.email,
+        entity: 'BORROW_RECORD',
+        entityId: id,
+        outcome: 'FAILURE',
+      });
       return errorMessage(res, 400, 'Books already returned');
     }
 
@@ -229,15 +240,13 @@ export const returnBorrowBooksController = async (req, res, next) => {
 
     await updateBooksAvailableCopies(BorrowRecord.bookId, availableCopies);
     await addAuditLogs({
-      action:'RETURN',
-      actorId:userId,
-      actorEmail:existingUsers.email,
-      entity:'BORROW_RECORD',
-      entityId:BorrowRecord.id,
-      outcome:'SUCCESS'
-      
-    })
-   
+      action: 'RETURN',
+      actorId: userId,
+      actorEmail: existingUsers.email,
+      entity: 'BORROW_RECORD',
+      entityId: BorrowRecord.id,
+      outcome: 'SUCCESS',
+    });
 
     return sucessMessage(res, 200, 'Book returned successfully', {
       status: 'RETURNED',

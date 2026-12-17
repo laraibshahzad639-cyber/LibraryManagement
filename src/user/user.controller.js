@@ -18,8 +18,6 @@ export const getUsersController = async (req, res, next) => {
 
     const users = await getUsersById(id);
     if (!users) {
-   
-
       return errorMessage(res, 404, 'Users not found');
     }
 
@@ -49,8 +47,9 @@ export const getUsersByIdController = async (req, res, next) => {
 
     const users = await getUsersById(id);
     if (!users) {
-      return errorMessage(res, 404, 'Users  not foundf');
+      return errorMessage(res, 404, 'Users  not found');
     }
+
     return sucessMessage(res, 200, 'Users fetched sucessfully', users);
   } catch (error) {
     console.log('check eerror', error);
@@ -61,30 +60,38 @@ export const deleteUsersController = async (req, res, next) => {
   try {
     const { id } = req.params;
     const role = req.user.role;
+    const { isDeleted } = req.query;
+    console.log('Query params received:', req.query);
+
     const users = await getUsersById(id, role);
     if (!users) {
-     await addAuditLogs({
-      action:'DELETE',
-      actorId:req.user.userId,
-      actorEmail:req.user.email,
-        entity:'USER',
-        entityId:req.user.userId,
-        outcome:'FAILURE'
-
-    })
+      await addAuditLogs({
+        action: 'DELETE',
+        actorId: req.user.userId,
+        actorEmail: req.user.email,
+        entity: 'USER',
+        entityId: req.user.userId,
+        outcome: 'FAILURE',
+      });
       return errorMessage(res, 404, 'Users not found ');
     }
-    const deletedUser = await deleteUsers(id);
-    await addAuditLogs({
-      action:'DELETE',
-      actorId:req.user.userId,
-      actorEmail:req.user.email,
-        entity:'USER',
-        entityId:req.user.userId,
-        outcome:'FAILURE'
+    if (isDeleted !== 'true') {
+      return errorMessage(res, 400, 'Invalid  deleted status');
+    }
+    const deletedUser = await deleteUsers(id, role, isDeleted);
+    if (!deletedUser) {
+      return errorMessage(res, 400, 'User delete failed ');
+    }
 
-    })
-    return sucessMessage(res, 200, 'Users Deleted Sucessfully ', deleteUsers);
+    return sucessMessage(res, 200, 'Users Deleted Sucessfully ', deletedUser);
+    await addAuditLogs({
+      action: 'DELETE',
+      actorId: req.user.userId,
+      actorEmail: req.user.email,
+      entity: 'USER',
+      entityId: id,
+      outcome: 'SUCCESS',
+    });
   } catch (error) {
     console.log('check error', error);
     next(error);
@@ -99,49 +106,43 @@ export const UsersSatusController = async (req, res, next) => {
     const user = await getUsersById(id);
 
     if (!user) {
-    
-   
       return errorMessage(res, 404, 'User not found');
     }
 
     if (id == userId) {
       await addAuditLogs({
-        action:'STATUS_CHANGE',
-        actorId:userId,
-        actorEmail:user.email,
-        entity:'USER',
-        entityId:user.id,
-        outcome:'FAILURE'
-
-
-      })
+        action: 'STATUS_CHANGE',
+        actorId: userId,
+        actorEmail: user.email,
+        entity: 'USER',
+        entityId: user.id,
+        outcome: 'FAILURE',
+      });
       return errorMessage(res, 400, 'You cannot deactivate your own account');
     }
-if (isActive !== 'true' && isActive !== 'false') {
-  await addAuditLogs({
-    action:'STATUS_CHANGE',
-    actorId:userId,
-    actorEmail:user.email,
-    entity:'USER',
-    entityId:user.id,
-    outcome:'FAILURE'
-  })
-  return errorMessage(res, 400, 'isActive must be true or false');
-}
-    
+    if (isActive !== 'true' && isActive !== 'false') {
+      await addAuditLogs({
+        action: 'STATUS_CHANGE',
+        actorId: userId,
+        actorEmail: user.email,
+        entity: 'USER',
+        entityId: user.id,
+        outcome: 'FAILURE',
+      });
+      return errorMessage(res, 400, 'isActive must be true or false');
+    }
 
     const deactiveUser = await UsersStatus(id, isActive);
     await addAuditLogs({
-      action:'STATUS_CHANGE',
-      actorId:userId,
-      actorEmail:user.email,
-      entity:'USER',
-      entityId:user.id,
-      outcome:'SUCCESS'
-    })
-      
-    
- return sucessMessage(
+      action: 'STATUS_CHANGE',
+      actorId: userId,
+      actorEmail: user.email,
+      entity: 'USER',
+      entityId: user.id,
+      outcome: 'SUCCESS',
+    });
+
+    return sucessMessage(
       res,
       200,
       'User status updated successfully',
@@ -151,5 +152,4 @@ if (isActive !== 'true' && isActive !== 'false') {
     console.log('check error', error);
     next(error);
   }
-}
-
+};

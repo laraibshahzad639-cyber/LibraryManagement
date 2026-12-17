@@ -217,12 +217,8 @@
                 "cardinality": "N:1",
                 "nullable": true,
                 "on": {
-                  "localFields": [
-                    "actorId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
+                  "localFields": ["actorId"],
+                  "targetFields": ["id"]
                 },
                 "to": {
                   "model": "User",
@@ -341,12 +337,8 @@
               "borrowRecords": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "bookId"
-                  ]
+                  "localFields": ["id"],
+                  "targetFields": ["bookId"]
                 },
                 "to": {
                   "model": "BorrowRecord",
@@ -357,12 +349,8 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": [
-                    "categoryId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
+                  "localFields": ["categoryId"],
+                  "targetFields": ["id"]
                 },
                 "to": {
                   "model": "Category",
@@ -489,12 +477,8 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": [
-                    "bookId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
+                  "localFields": ["bookId"],
+                  "targetFields": ["id"]
                 },
                 "to": {
                   "model": "Book",
@@ -505,12 +489,8 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": [
-                    "userId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
+                  "localFields": ["userId"],
+                  "targetFields": ["id"]
                 },
                 "to": {
                   "model": "User",
@@ -587,12 +567,8 @@
               "books": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "categoryId"
-                  ]
+                  "localFields": ["id"],
+                  "targetFields": ["categoryId"]
                 },
                 "to": {
                   "model": "Book",
@@ -652,6 +628,13 @@
                   "kind": "scalar"
                 }
               },
+              "isDeleted": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "name": {
                 "nullable": false,
                 "type": {
@@ -684,12 +667,8 @@
               "auditLogs": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "actorId"
-                  ]
+                  "localFields": ["id"],
+                  "targetFields": ["actorId"]
                 },
                 "to": {
                   "model": "AuditLog",
@@ -699,12 +678,8 @@
               "borrowRecords": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "userId"
-                  ]
+                  "localFields": ["id"],
+                  "targetFields": ["userId"]
                 },
                 "to": {
                   "model": "BorrowRecord",
@@ -725,6 +700,9 @@
                 },
                 "isActive": {
                   "column": "isActive"
+                },
+                "isDeleted": {
+                  "column": "isDeleted"
                 },
                 "name": {
                   "column": "name"
@@ -841,16 +819,12 @@
                   },
                   "onDelete": "setNull",
                   "source": {
-                    "columns": [
-                      "actorId"
-                    ],
+                    "columns": ["actorId"],
                     "namespaceId": "public",
                     "tableName": "AuditLog"
                   },
                   "target": {
-                    "columns": [
-                      "id"
-                    ],
+                    "columns": ["id"],
                     "namespaceId": "public",
                     "tableName": "User"
                   }
@@ -858,35 +832,26 @@
               ],
               "indexes": [
                 {
-                  "columns": [
-                    "actorId"
-                  ],
+                  "columns": ["actorId"],
                   "name": "AuditLog_actorId_idx_a58f6b4b",
                   "prefix": "AuditLog_actorId_idx",
                   "unique": false
                 },
                 {
-                  "columns": [
-                    "createdAt"
-                  ],
+                  "columns": ["createdAt"],
                   "name": "AuditLog_createdAt_idx_9575dbd7",
                   "prefix": "AuditLog_createdAt_idx",
                   "unique": false
                 },
                 {
-                  "columns": [
-                    "entity",
-                    "entityId"
-                  ],
+                  "columns": ["entity", "entityId"],
                   "name": "AuditLog_entity_entityId_idx_efadd7fc",
                   "prefix": "AuditLog_entity_entityId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": [
-                  "id"
-                ]
+                "columns": ["id"]
               },
               "uniques": []
             },
@@ -961,16 +926,12 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": [
-                      "categoryId"
-                    ],
+                    "columns": ["categoryId"],
                     "namespaceId": "public",
                     "tableName": "Book"
                   },
                   "target": {
-                    "columns": [
-                      "id"
-                    ],
+                    "columns": ["id"],
                     "namespaceId": "public",
                     "tableName": "Category"
                   }
@@ -978,24 +939,18 @@
               ],
               "indexes": [
                 {
-                  "columns": [
-                    "categoryId"
-                  ],
+                  "columns": ["categoryId"],
                   "name": "Book_categoryId_idx_15c304f2",
                   "prefix": "Book_categoryId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": [
-                  "id"
-                ]
+                "columns": ["id"]
               },
               "uniques": [
                 {
-                  "columns": [
-                    "isbn"
-                  ]
+                  "columns": ["isbn"]
                 }
               ]
             },
@@ -1086,16 +1041,12 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": [
-                      "userId"
-                    ],
+                    "columns": ["userId"],
                     "namespaceId": "public",
                     "tableName": "BorrowRecord"
                   },
                   "target": {
-                    "columns": [
-                      "id"
-                    ],
+                    "columns": ["id"],
                     "namespaceId": "public",
                     "tableName": "User"
                   }
@@ -1106,16 +1057,12 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": [
-                      "bookId"
-                    ],
+                    "columns": ["bookId"],
                     "namespaceId": "public",
                     "tableName": "BorrowRecord"
                   },
                   "target": {
-                    "columns": [
-                      "id"
-                    ],
+                    "columns": ["id"],
                     "namespaceId": "public",
                     "tableName": "Book"
                   }
@@ -1123,26 +1070,20 @@
               ],
               "indexes": [
                 {
-                  "columns": [
-                    "bookId"
-                  ],
+                  "columns": ["bookId"],
                   "name": "BorrowRecord_bookId_idx_3eec38a3",
                   "prefix": "BorrowRecord_bookId_idx",
                   "unique": false
                 },
                 {
-                  "columns": [
-                    "userId"
-                  ],
+                  "columns": ["userId"],
                   "name": "BorrowRecord_userId_idx_a489d58a",
                   "prefix": "BorrowRecord_userId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": [
-                  "id"
-                ]
+                "columns": ["id"]
               },
               "uniques": []
             },
@@ -1179,15 +1120,11 @@
               "foreignKeys": [],
               "indexes": [],
               "primaryKey": {
-                "columns": [
-                  "id"
-                ]
+                "columns": ["id"]
               },
               "uniques": [
                 {
-                  "columns": [
-                    "name"
-                  ]
+                  "columns": ["name"]
                 }
               ]
             },
@@ -1231,6 +1168,15 @@
                   },
                   "nullable": false
                 },
+                "isDeleted": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
                 "name": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -1260,15 +1206,11 @@
               "foreignKeys": [],
               "indexes": [],
               "primaryKey": {
-                "columns": [
-                  "id"
-                ]
+                "columns": ["id"]
               },
               "uniques": [
                 {
-                  "columns": [
-                    "email"
-                  ]
+                  "columns": ["email"]
                 }
               ]
             }
@@ -1290,33 +1232,19 @@
             },
             "AuditEntity": {
               "kind": "valueSet",
-              "values": [
-                "USER",
-                "BOOK",
-                "BORROW_RECORD",
-                "CATEGORY"
-              ]
+              "values": ["USER", "BOOK", "BORROW_RECORD", "CATEGORY"]
             },
             "AuditOutcome": {
               "kind": "valueSet",
-              "values": [
-                "SUCCESS",
-                "FAILURE"
-              ]
+              "values": ["SUCCESS", "FAILURE"]
             },
             "BorrowStatus": {
               "kind": "valueSet",
-              "values": [
-                "BORROWED",
-                "RETURNED"
-              ]
+              "values": ["BORROWED", "RETURNED"]
             },
             "Role": {
               "kind": "valueSet",
-              "values": [
-                "ADMIN",
-                "USER"
-              ]
+              "values": ["ADMIN", "USER"]
             }
           }
         },
@@ -1324,7 +1252,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "d1593ed886e5d44396619c1a9cce43dff38e99ca6e31b178a97efc9711cdc63b"
+    "storageHash": "4427c169ceb229dddb899bca67ea51b21507dac7f14607bd08738fec1d482a34"
   },
   "execution": {
     "executionHash": "b5c0947dacbe6e62e44d09102569941a0bdc96702b9b1fa63eb46a12b9d921cc",

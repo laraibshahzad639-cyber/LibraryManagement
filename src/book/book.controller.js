@@ -41,7 +41,7 @@ export const AddBooksController = async (req, res, next) => {
     if (!addBook) {
       return errorMessage(res, 400, 'Books not added ');
     }
-      
+
     return sucessMessage(res, 201, 'Books Added Sucessfully', addBook);
   } catch (error) {
     console.log('Check error', error.message);
@@ -72,7 +72,6 @@ export const getAllBooksController = async (req, res, next) => {
     });
 
     if (!books || books.length === 0) {
-   
       return errorMessage(res, 404, 'Books not found');
     }
 

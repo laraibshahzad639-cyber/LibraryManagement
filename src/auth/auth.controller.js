@@ -7,6 +7,7 @@ import { addAuditLogs } from '../auditlog/audit.log.service.js';
 
 export const registerUserController = async (req, res, next) => {
   try {
+    const actorId = req.params;
     const { name, email, password } = req.body;
     if (
       typeof name !== 'string' ||
@@ -19,6 +20,7 @@ export const registerUserController = async (req, res, next) => {
       return errorMessage(res, 400, 'Name ,Email  and Password are required ');
     }
     const normalizeEmail = email.trim().toLowerCase();
+
     const existingEmail = await loginUser(normalizeEmail);
     if (existingEmail) {
       return errorMessage(res, 400, 'Email already exist');
@@ -31,18 +33,15 @@ export const registerUserController = async (req, res, next) => {
       password: hashedPassword,
     });
     const { password: _password, ...safeUser } = user;
+    await addAuditLogs({
+      action: 'REGISTER',
+      actorId: user.id,
+      entity: 'USER',
+      actorEmail: user.email,
+      entityId: user.id,
+      outcome: 'SUCCESS',
+    });
 
-  await addAuditLogs({
-  actorId: user.id,
-  actorEmail: user.email,
-  action: 'REGISTER',
-  entity: 'USER',
-  entityId: user.id,
-  outcome: 'SUCCESS'
-
-
-});
-      
     return sucessMessage(res, 201, 'User register sucessfully', safeUser);
   } catch (error) {
     console.log('check error', error);
@@ -75,15 +74,6 @@ export const loginUserController = async (req, res, next) => {
     }
 
     if (!user.isActive) {
-      await addAuditLogs({
-         actorId: user.id,
-     actorEmail: user.email,
-     action: 'STATUS_CHANGE',
-      entity: 'USER',
-      entityId: user.id,
-      outcome: 'FAILURE'
-
-      })
       return errorMessage(res, 403, 'Your account has been deactivated');
     }
 
@@ -108,15 +98,7 @@ export const loginUserController = async (req, res, next) => {
       path: '/',
     });
     const { password: _password, ...safeUser } = user;
-     await addAuditLogs({
-      action:'LOGIN',
-      actorEmail:normalizeEmail,
-          actorId: user.id,
-          entity: 'USER',
-        entityId: user.id,
-        outcome: 'SUCCESS'
 
-     })
     return sucessMessage(res, 200, 'Login successful', {
       user: safeUser,
     });
@@ -134,9 +116,7 @@ export const logoutUserController = async (req, res, next) => {
       maxAge: 2 * 24 * 60 * 60 * 1000,
       path: '/',
     });
-    await addAuditLogs({
-      action:'  LOGOUT'
-    })
+
     return sucessMessage(res, 200, 'logout sucessfull');
   } catch (error) {
     next(error);

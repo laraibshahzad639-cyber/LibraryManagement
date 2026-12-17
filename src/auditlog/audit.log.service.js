@@ -1,19 +1,28 @@
 import { db } from '../prisma/db.ts';
-export const getAuditLogs = async (page1=1,limit1=10,role,userId) => {
+import { buildPaginationMeta } from '../utils/pagination.js';
+export const getAuditLogs = async (page1 = 1, limit1 = 10, role, userId) => {
+  const offset = (page1 - 1) * limit1;
+  let query = db.orm.public.AuditLog;
+  if (role !== 'ADMIN') {
+    query = query.where({ actorId: userId });
+  }
 
-   const offset = (page1 - 1) * limit1;
-  if(role=='ADMIN'){
- return await db.orm.public.AuditLog.orderBy((p)=>p.createdAt.desc()).limit(limit1).offset(offset).all();        
-  }
-  else {
-    return db.orm.public.AuditLog.where({actorId:userId}).all()
-  }
-  
- 
+  const Querycount = query.aggregate((a) => ({
+    total: a.count(),
+  }));
+  const dataQuery = query
+    .orderBy((p) => p.createdAt.desc())
+    .limit(limit1)
+    .offset(offset)
+    .all();
+
+  const [auditLogs, countResult] = await Promise.all([dataQuery, Querycount]);
+  const meta = buildPaginationMeta(Number(countResult.total), page1, limit1);
+  return [auditLogs, meta];
 };
 export const addAuditLogs = async (data) => {
-   console.log('Saving Audit Log:', data);
-  return await db.orm.public.AuditLog.orderBy((p)=>p.createdAt.desc()).create(data);
-
+  console.log('Saving Audit Log:', data);
+  return await db.orm.public.AuditLog.orderBy((p) => p.createdAt.desc()).create(
+    data
+  );
 };
- 

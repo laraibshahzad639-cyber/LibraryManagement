@@ -45,10 +45,11 @@ export const getAllUsers = async ({
 export const getUsersById = async (id) => {
   return await db.orm.public.User.where({ id }).first();
 };
-export const deleteUsers = async (id, role) => {
-  return await db.orm.public.User.where({ id, role }).delete();
+export const deleteUsers = async (id, role, isDeleted) => {
+  const result = await db.orm.public.User.where({ id }).update({ isDeleted });
+  console.log('check users deleted status type', typeof isDeleted);
+  return result;
 };
 export const UsersStatus = async (id, isActive) => {
-  
   return await db.orm.public.User.where({ id }).update({ isActive });
 };

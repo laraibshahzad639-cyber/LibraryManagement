@@ -1,7 +1,7 @@
+import { createDataTypeLookup } from '@prisma/orm-postgres/components';
 import { db } from '../prisma/db.ts';
 
 export const addBorrowBooks = async (data) => {
-  
   return await db.orm.public.BorrowRecord.create(data);
 };
 
@@ -41,7 +41,6 @@ export const getBorrowBookById = async (id) => {
   return await db.orm.public.BorrowRecord.where({ id }).first();
 };
 export const returnBorrowBook = async (id) => {
-
   return db.orm.public.BorrowRecord.where({ id }).update({
     status: 'RETURNED',
     returnedAt: new Date(),
