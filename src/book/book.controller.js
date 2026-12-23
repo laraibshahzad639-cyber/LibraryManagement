@@ -8,15 +8,16 @@ export const AddBooksController = async (req, res, next) => {
   try {
     const { title, author, isbn, totalCopies, description, categoryId } =
       req.body;
-    const ISBN = Number(isbn);
+    const ISBN = String(isbn);
     const availableCopies = Number(totalCopies);
     console.log('availableCopies:', availableCopies);
     console.log(ISBN);
+
     if (
       typeof title !== 'string' ||
       typeof author !== 'string' ||
       typeof description !== 'string' ||
-      Number.isNaN(ISBN) ||
+      typeof ISBN !== 'string' ||
       Number.isNaN(Number(totalCopies)) ||
       Number(totalCopies) <= 0
     ) {
@@ -26,6 +27,7 @@ export const AddBooksController = async (req, res, next) => {
     const role = req.user.role;
 
     let addBook;
+
     if (role == 'ADMIN') {
       addBook = await addBooks({
         title,
@@ -93,7 +95,7 @@ export const getBookByIdController = async (req, res, next) => {
       return errorMessage(res, 404, 'Books not found ');
     }
 
-    return errorMessage(res, 200, 'Books fetched sucessfully', getBookById);
+    return sucessMessage(res, 200, 'Books fetched sucessfully', getBookById);
   } catch (error) {
     next(error);
   }

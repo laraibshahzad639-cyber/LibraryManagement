@@ -83,13 +83,14 @@ model Book {
   description     String?
   totalCopies     Int
   availableCopies Int
-  categoryId      String
+  categoryId      String?
   isRestricted    Boolean        @default(false)
   createdAt       DateTime       @default(now())
-  category        Category       @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  category        Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   borrowRecords   BorrowRecord[]
 }
 
+//M-06
 model BorrowRecord {
   id         String       @id @onCreate(uuid())
   userId     String
@@ -102,4 +103,8 @@ model BorrowRecord {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   book Book @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([bookId, status])
+  @@index([status, dueDate])
 }

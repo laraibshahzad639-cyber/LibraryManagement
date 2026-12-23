@@ -10,9 +10,13 @@ import { CategoryRoute } from './src/category/category.route.js';
 import { borrowRoute } from './src/borrow/borrow.route.js';
 import { dashboardRoute } from './src/dashboard/dashboard.route.js';
 import { auditRoute } from './src/auditlog/audit.log.route.js';
+import cors from 'cors';
+import helmet from 'helmet';
 
 dotenv.config();
 const app = express();
+app.use(cors());
+app.use(helmet());
 app.use(express.json());
 app.use(cookieParser());
 app.use('/api/auth', route);

@@ -274,7 +274,7 @@
                 }
               },
               "categoryId": {
-                "nullable": false,
+                "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -347,7 +347,7 @@
               },
               "category": {
                 "cardinality": "N:1",
-                "nullable": false,
+                "nullable": true,
                 "on": {
                   "localFields": ["categoryId"],
                   "targetFields": ["id"]
@@ -870,7 +870,7 @@
                 "categoryId": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": false
+                  "nullable": true
                 },
                 "createdAt": {
                   "codecId": "pg/timestamptz-date@1",
@@ -924,7 +924,7 @@
                   "index": {
                     "name": "Book_categoryId_idx_15c304f2"
                   },
-                  "onDelete": "cascade",
+                  "onDelete": "setNull",
                   "source": {
                     "columns": ["categoryId"],
                     "namespaceId": "public",
@@ -1076,9 +1076,27 @@
                   "unique": false
                 },
                 {
+                  "columns": ["bookId", "status"],
+                  "name": "BorrowRecord_bookId_status_idx_0d7a5acd",
+                  "prefix": "BorrowRecord_bookId_status_idx",
+                  "unique": false
+                },
+                {
+                  "columns": ["status", "dueDate"],
+                  "name": "BorrowRecord_status_dueDate_idx_ec56e113",
+                  "prefix": "BorrowRecord_status_dueDate_idx",
+                  "unique": false
+                },
+                {
                   "columns": ["userId"],
                   "name": "BorrowRecord_userId_idx_a489d58a",
                   "prefix": "BorrowRecord_userId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": ["userId", "status"],
+                  "name": "BorrowRecord_userId_status_idx_e4a128ba",
+                  "prefix": "BorrowRecord_userId_status_idx",
                   "unique": false
                 }
               ],
@@ -1252,7 +1270,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "4427c169ceb229dddb899bca67ea51b21507dac7f14607bd08738fec1d482a34"
+    "storageHash": "643fb46cc4af8958f77dfa7791ae5917874131fdce1f5680de0ba01c7f2a78df"
   },
   "execution": {
     "executionHash": "b5c0947dacbe6e62e44d09102569941a0bdc96702b9b1fa63eb46a12b9d921cc",

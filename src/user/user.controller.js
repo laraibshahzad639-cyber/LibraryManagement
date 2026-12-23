@@ -31,9 +31,14 @@ export const getUsersController = async (req, res, next) => {
       page1,
       limit1,
     });
+    console.log('check users ', getUsers);
+    if (getUsers.isDeleted === true) {
+      return errorMessage(res, 404, 'Deleted users not allowed ');
+    }
+    const safeUsers = getUsers.map(({ password: _password, ...user }) => user);
 
     return sucessMessage(res, 200, 'Users fetched sucess fully', {
-      getUsers,
+      getUsers: safeUsers,
       meta,
     });
   } catch (error) {
@@ -46,24 +51,32 @@ export const getUsersByIdController = async (req, res, next) => {
     const { id } = req.params;
 
     const users = await getUsersById(id);
+
+    console.log('DEBUG users:', users);
+
     if (!users) {
       return errorMessage(res, 404, 'Users  not found');
     }
+    if (users.isDeleted === true) {
+      return errorMessage(res, 404, 'User not found, this user is deleted');
+    }
+    const { password: _password, ...safeUser } = users;
 
-    return sucessMessage(res, 200, 'Users fetched sucessfully', users);
+    return sucessMessage(res, 200, 'Users fetched sucessfully', safeUser);
   } catch (error) {
     console.log('check eerror', error);
     next(error);
   }
 };
+//M-04
 export const deleteUsersController = async (req, res, next) => {
   try {
     const { id } = req.params;
     const role = req.user.role;
     const { isDeleted } = req.query;
-    console.log('Query params received:', req.query);
 
     const users = await getUsersById(id, role);
+
     if (!users) {
       await addAuditLogs({
         action: 'DELETE',
@@ -75,15 +88,23 @@ export const deleteUsersController = async (req, res, next) => {
       });
       return errorMessage(res, 404, 'Users not found ');
     }
+    if (users.role == 'ADMIN') {
+      return errorMessage(res, 400, 'You cnnot delete your own account');
+    }
+
     if (isDeleted !== 'true') {
+      console.log('check deleted status', isDeleted);
+
       return errorMessage(res, 400, 'Invalid  deleted status');
     }
-    const deletedUser = await deleteUsers(id, role, isDeleted);
+    const isDeletedBool = isDeleted === 'true';
+
+    const deletedUser = await deleteUsers(id, role, isDeletedBool);
+
     if (!deletedUser) {
       return errorMessage(res, 400, 'User delete failed ');
     }
-
-    return sucessMessage(res, 200, 'Users Deleted Sucessfully ', deletedUser);
+    const { password: _password, ...safeUser } = users;
     await addAuditLogs({
       action: 'DELETE',
       actorId: req.user.userId,
@@ -92,6 +113,7 @@ export const deleteUsersController = async (req, res, next) => {
       entityId: id,
       outcome: 'SUCCESS',
     });
+    return sucessMessage(res, 200, 'Users Deleted Sucessfully ', safeUser);
   } catch (error) {
     console.log('check error', error);
     next(error);
@@ -103,6 +125,7 @@ export const UsersSatusController = async (req, res, next) => {
     const userId = req.user.userId;
     const { isActive } = req.query;
 
+    console.log('check isActive type', typeof isActive);
     const user = await getUsersById(id);
 
     if (!user) {
@@ -141,12 +164,13 @@ export const UsersSatusController = async (req, res, next) => {
       entityId: user.id,
       outcome: 'SUCCESS',
     });
+    const { password: _password, ...safeUser } = user;
 
     return sucessMessage(
       res,
       200,
       'User status updated successfully',
-      deactiveUser
+      safeUser
     );
   } catch (error) {
     console.log('check error', error);

@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'4427c169ceb229dddb899bca67ea51b21507dac7f14607bd08738fec1d482a34'>;
+  StorageHashBase<'643fb46cc4af8958f77dfa7791ae5917874131fdce1f5680de0ba01c7f2a78df'>;
 export type ExecutionHash =
   ExecutionHashBase<'b5c0947dacbe6e62e44d09102569941a0bdc96702b9b1fa63eb46a12b9d921cc'>;
 export type ProfileHash =
@@ -732,7 +732,7 @@ export namespace Models {
     title: FieldOutputTypes['public']['Book']['title'];
     totalCopies: FieldOutputTypes['public']['Book']['totalCopies'];
     borrowRecords: public_BorrowRecord[];
-    category: public_Category;
+    category: public_Category | null;
     readonly [RelationKeys]?: 'borrowRecords' | 'category';
   };
   export type public_BorrowRecord = {
@@ -909,7 +909,7 @@ type ContractBase = Omit<
                 readonly categoryId: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly createdAt: {
@@ -1069,9 +1069,27 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
+                  readonly name: 'BorrowRecord_bookId_status_idx_0d7a5acd';
+                  readonly prefix: 'BorrowRecord_bookId_status_idx';
+                  readonly columns: readonly ['bookId', 'status'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'BorrowRecord_status_dueDate_idx_ec56e113';
+                  readonly prefix: 'BorrowRecord_status_dueDate_idx';
+                  readonly columns: readonly ['status', 'dueDate'];
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'BorrowRecord_userId_idx_a489d58a';
                   readonly prefix: 'BorrowRecord_userId_idx';
                   readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'BorrowRecord_userId_status_idx_e4a128ba';
+                  readonly prefix: 'BorrowRecord_userId_status_idx';
+                  readonly columns: readonly ['userId', 'status'];
                   readonly unique: false;
                 },
               ];
@@ -1391,7 +1409,7 @@ type ContractBase = Omit<
                 };
               };
               readonly categoryId: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: {
                   readonly kind: 'scalar';
                   readonly codecId: 'pg/text@1';
@@ -1466,7 +1484,7 @@ type ContractBase = Omit<
                   readonly model: 'Category';
                 };
                 readonly cardinality: 'N:1';
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly on: {
                   readonly localFields: readonly ['categoryId'];
                   readonly targetFields: readonly ['id'];

@@ -11,7 +11,7 @@ export const getAllUsers = async ({
   limit1 = 10,
 }) => {
   const offset = (page1 - 1) * limit1;
-  let query = db.orm.public.User;
+  let query = db.orm.public.User.where({ isDeleted: false });
 
   if (id) {
     query = query.where((u) => u.id.eq(id));

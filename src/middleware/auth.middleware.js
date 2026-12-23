@@ -38,6 +38,10 @@ export const authenticationMiddleware = async (req, res, next) => {
       return errorMessage(res, 401, 'User not found');
     }
 
+    if (user.isDeleted === true) {
+      return errorMessage(res, 400, 'Invalid Email and Password');
+    }
+
     if (user.isActive === false) {
       return errorMessage(res, 403, 'Your account has been deactivated');
     }
@@ -46,6 +50,7 @@ export const authenticationMiddleware = async (req, res, next) => {
       userId: user.id,
       role: user.role,
       isActive: user.isActive,
+      email: user.email,
     };
 
     return next();

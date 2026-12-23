@@ -9,8 +9,15 @@ import {
   returnBorrowBooksController,
 } from './borrow.controller.js';
 import { isAdmin } from '../middleware/role.middleware.js';
-
+import { rateLimit } from 'express-rate-limit';
 const borrowRoute = express.Router();
+const returnBookLimit = rateLimit({
+  windowMs: 1 * 60 * 1000,
+  limit: 3,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { error: 'To many requests try again' },
+});
 borrowRoute.post(
   '/:bookId',
   authenticationMiddleware,
@@ -21,13 +28,10 @@ borrowRoute.get('/history', authenticationMiddleware, borrowHistoryController);
 borrowRoute.get(
   '/overdue',
   authenticationMiddleware,
+
   getOverdueBorrowRecordsController
 );
-borrowRoute.get(
-  '/my-overdue',
-  authenticationMiddleware,
-  getOverdueBorrowRecordsController
-);
+
 borrowRoute.get(
   '/',
   authenticationMiddleware,
@@ -36,6 +40,7 @@ borrowRoute.get(
 );
 borrowRoute.patch(
   '/:id/return',
+  returnBookLimit,
   authenticationMiddleware,
   returnBorrowBooksController
 );

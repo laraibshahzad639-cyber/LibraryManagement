@@ -21,13 +21,28 @@ export const myBorrowBook = async (userId) => {
   return await db.orm.public.BorrowRecord.where({
     userId,
     status: 'BORROWED',
-  }).all();
+  })
+    .include('book', (book) => book.select('author', 'title'))
+    .all();
 };
-export const borrowHistory = async (userId) => {
-  if (userId) {
+export const borrowHistory = async (role, userId, page1, limit1) => {
+  const offset = (page1 - 1) * limit1;
+  console.log('check  page and limit', page1, limit1);
+  if (role === 'ADMIN') {
+    return await db.orm.public.BorrowRecord.include('book', (book) =>
+      book.select('title', 'author')
+    )
+      .include('user', (user) => user.select('name'))
+      .limit(limit1)
+      .offset(offset)
+
+      .all();
+  } else {
     return await db.orm.public.BorrowRecord.where({ userId })
       .include('book', (book) => book.select('title', 'author'))
-
+      .include('user', (user) => user.select('name'))
+      .limit(limit1)
+      .offset(offset)
       .all();
   }
 
@@ -54,12 +69,16 @@ export const getOverdueBorrowRecords = async (userId, role) => {
   if (role === 'ADMIN') {
     records = await db.orm.public.BorrowRecord.where({
       status: 'BORROWED',
-    }).all();
+    })
+      .include('user', (user) => user.select('name'))
+      .all();
   } else {
     records = await db.orm.public.BorrowRecord.where({
       userId,
       status: 'BORROWED',
-    }).all();
+    })
+      .include('user', (user) => user.select('name'))
+      .all();
   }
 
   const overdueBorrowBooks = records.filter((record) => {
@@ -78,6 +97,11 @@ export const getOverdueBorrowRecords = async (userId, role) => {
 };
 export const getAllBorrowBooks = async (userId, role) => {
   if (role === 'ADMIN') {
-    return await db.orm.public.BorrowRecord.where({ status: 'BORROWED' }).all();
+    return await db.orm.public.BorrowRecord.where({ status: 'BORROWED' })
+      .include('book', (book) => book.select('author', 'title'))
+      .include('user', (user) =>
+        user.select('name', 'email', 'password', 'role')
+      )
+      .all();
   }
 };

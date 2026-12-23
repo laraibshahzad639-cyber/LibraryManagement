@@ -6,8 +6,23 @@ import {
   getAllBooksController,
   getBookByIdController,
 } from './book.controller.js';
+import { rateLimit } from 'express-rate-limit';
+const addBooksLimit = rateLimit({
+  windowMs: 1 * 60 * 1000,
+  limit: 5,
+  legacyHeaders: false,
+  standardHeaders: 'draft-8',
+  message: { error: 'To many requests try again' },
+});
+
 const router1 = express.Router();
-router1.post('/', authenticationMiddleware, isAdmin, AddBooksController);
+router1.post(
+  '/',
+  addBooksLimit,
+  authenticationMiddleware,
+  isAdmin,
+  AddBooksController
+);
 router1.get('/', authenticationMiddleware, getAllBooksController);
 router1.get('/:id', authenticationMiddleware, getBookByIdController);
 export { router1 };

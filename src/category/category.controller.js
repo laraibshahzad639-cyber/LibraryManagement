@@ -1,8 +1,10 @@
-import { getBooksBycategory } from '../book/book.service.js';
+import { addAuditLogs } from '../auditlog/audit.log.service.js';
+import { getBooksBycategory, getBooksById } from '../book/book.service.js';
 import { errorMessage } from '../utils/errorMessage.js';
 import { sucessMessage } from '../utils/sucessMessage.js';
 import {
   createCategory,
+  deleteCategories,
   getAllCategories,
   getCategories,
   getCategoryById,
@@ -13,6 +15,7 @@ export const addCategoriesController = async (req, res, next) => {
   try {
     const { name, description } = req.body;
     const role = req.user.role;
+
     if (
       typeof name !== 'string' ||
       !name.trim() ||
@@ -33,6 +36,14 @@ export const addCategoriesController = async (req, res, next) => {
     const addNewCategories = await createCategory({
       name: name.trim(),
       description: description.trim(),
+    });
+    await addAuditLogs({
+      action: 'CREATE',
+      actorId: req.user.userId,
+      actorEmail: req.user.email,
+      entity: 'CATEGORY',
+      entityId: addNewCategories.id,
+      outcome: 'SUCCESS',
     });
     return sucessMessage(
       res,
@@ -65,40 +76,111 @@ export const deleteCategorriesController = async (req, res, next) => {
     const { id } = req.params;
     const getCategory = await getCategoryById(id);
     if (!getCategory) {
-      return errorMessage(res, 'Categories not found ');
+      await addAuditLogs({
+        action: 'DELETE',
+        actorId: req.user.userId,
+        actorEmail: req.user.email,
+        entity: 'CATEGORY',
+        entityId: id,
+        outcome: 'FAILURE',
+      });
+      return errorMessage(res, 404, 'Categories not found ');
     }
-    const getBooks = await getBooksBycategory(id);
-    if (getBooks.length > 0) {
-      console.log('check category length', getCategory.length);
-      return errorMessage(
-        res,
-        400,
-        'Categories not deleted ,Books are assigned to it '
-      );
-    }
-    return sucessMessage(res, 200, 'Categories are deleted sucessfuly');
+    // const getBooks = await getBooksById(id);
+
+    // if (!getBooks) {
+
+    //   return errorMessage(
+    //     res,
+    //     400,
+    //     'Categories not deleted ,Books are assigned to it ',
+    //     getBooks
+
+    //   );
+    // }
+    const deleteCategory = await deleteCategories(id);
+    await addAuditLogs({
+      action: 'DELETE',
+      actorId: req.user.userId,
+      actorEmail: req.user.email,
+      entity: 'CATEGORY',
+      entityId: id,
+      outcome: 'SUCCESS',
+    });
+
+    return sucessMessage(
+      res,
+      200,
+      'Categories are deleted sucessfuly',
+      deleteCategory
+    );
   } catch (error) {
     next(error);
   }
 };
+
 export const updateCatehoriesControllers = async (req, res, next) => {
   try {
     const { id } = req.params;
     const role = req.user.role;
     const { name, description } = req.body;
+
     const getCategory = await getCategoryById(id);
+
     if (!getCategory) {
-      return errorMessage(res, 400, 'Categories not found ');
+      return errorMessage(res, 404, 'Categories not found');
     }
+
     if (role !== 'ADMIN') {
-      return errorMessage(res, 400, 'Only admin can update the categories ');
+      return errorMessage(res, 403, 'Only admin can update the categories');
     }
-    const ChangeCategory = await updateCategory(id, req.body);
+
+    if (
+      typeof name !== 'string' ||
+      typeof description !== 'string' ||
+      !name.trim() ||
+      !description.trim()
+    ) {
+      return errorMessage(res, 400, 'Name and description are required');
+    }
+
+    const existingCategories = await getCategories(name.trim());
+
+    if (existingCategories && existingCategories.id !== id) {
+      return errorMessage(res, 400, 'Category name already exists');
+    }
+
+    const ChangeCategory = await updateCategory(id, {
+      name: name.trim(),
+      description: description.trim(),
+    });
+
     return sucessMessage(
       res,
       200,
-      'Categorries updated sucessfully',
+      'Categories updated successfully',
       ChangeCategory
+    );
+  } catch (error) {
+    console.log('check error', error);
+    next(error);
+  }
+};
+
+export const getCategoryByIdController = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const getCategoryId = await getCategoryById(id);
+
+    if (!getCategoryId || getCategoryId.length == 0) {
+      console.log('check category by id ', getCategoryId);
+      return errorMessage(res, 404, 'Category not found ');
+    }
+    return sucessMessage(
+      res,
+      200,
+      'Category fetched successfully',
+      getCategoryId
     );
   } catch (error) {
     next(error);

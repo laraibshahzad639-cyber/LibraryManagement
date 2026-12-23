@@ -4,10 +4,12 @@ import { authenticationMiddleware } from '../middleware/auth.middleware.js';
 import {
   addCategoriesController,
   deleteCategorriesController,
+  getCategoryByIdController,
   getCategoryController,
   updateCatehoriesControllers,
 } from './category.controller.js';
 import { isAdmin } from '../middleware/role.middleware.js';
+
 const CategoryRoute = express.Router();
 CategoryRoute.post(
   '/',
@@ -17,6 +19,12 @@ CategoryRoute.post(
 );
 
 CategoryRoute.get('/', authenticationMiddleware, getCategoryController);
+CategoryRoute.get(
+  '/:id',
+  authenticationMiddleware,
+  isAdmin,
+  getCategoryByIdController
+);
 
 CategoryRoute.delete(
   '/:id',

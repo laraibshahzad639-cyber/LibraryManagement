@@ -15,8 +15,6 @@ import {
 import { getAuditLogs } from '../auditlog/audit.log.service.js';
 import { addAuditLogs } from '../auditlog/audit.log.service.js';
 import { getBooksById } from '../book/book.service.js';
-import { check } from '@prisma/orm-postgres/contract-builder';
-import { error } from 'node:console';
 
 export const addBorrowBooksController = async (req, res, next) => {
   try {
@@ -91,27 +89,6 @@ export const addBorrowBooksController = async (req, res, next) => {
 
     const addBorrowedBook = await addBorrowBooks(BorrowedData);
     if (!addBorrowedBook) {
-      await addAuditLogs({
-        action: 'BORROW',
-        actorId: userId,
-        actorEmail: existingUser.email,
-        entity: 'BORROW_RECORD',
-        entityId: bookId,
-        outcome: 'FAILURE',
-        oldValues: {
-          bookId: previousBorrow?.bookId,
-          bookTitle: previousBorrow?.title,
-          borrowedAt: previousBorrow?.borrowedAt,
-          dueDate: previousBorrow?.dueDate,
-        },
-        newValues: {
-          bookId: addBorrowedBook.bookId,
-          bookTitle: getBooks.title,
-          borrowedAt: addBorrowedBook.borrowedAt,
-          dueDate: addBorrowedBook.dueDate,
-          status: addBorrowedBook.status,
-        },
-      });
       return errorMessage(res, 400, 'Books not borrowed');
     }
     const availableCopies = getBooks.availableCopies - 1;
@@ -159,26 +136,22 @@ export const getMyBorowBooksController = async (req, res, next) => {
 export const borrowHistoryController = async (req, res, next) => {
   try {
     const userId = req.user.userId;
-
+    const { page, limit } = req.query;
     const role = req.user.role;
+    const page1 = Number(page) || 1;
+    const limit1 = Number(limit) || 10;
 
-    let checkHistory;
-    if (role === 'ADMIN') {
-      checkHistory = await borrowHistory();
-    } else {
-      checkHistory = await borrowHistory(userId);
+    const checkHistory = await borrowHistory(role, userId, page1, limit1);
+    if (!checkHistory) {
+      return errorMessage(res, 404, 'History not found ');
     }
 
-    if (!checkHistory || checkHistory.length == 0) {
-      return errorMessage(res, 404, 'History is empty');
-    } else {
-      return sucessMessage(
-        res,
-        200,
-        'User borrow history fetched sucessfully',
-        checkHistory
-      );
-    }
+    return sucessMessage(
+      res,
+      200,
+      'User borrow history fetched sucessfully',
+      checkHistory
+    );
   } catch (error) {
     next(error);
   }
