@@ -120,12 +120,5 @@ export const getAllBorrowBooks = async ({userId, role,page1,limit1}) => {
     
       return {borowBooks,meta}
 
-  // if (role === 'ADMIN') {
-  //   return await db.orm.public.BorrowRecord.where({ status: 'BORROWED' }).limit(limit1).offset(offset)
-  //     .include('book', (book) => book.select('author', 'title'))
-  //     .include('user', (user) =>
-  //       user.select('name', 'email', 'password', 'role')
-  //     )
-  //     .all();
-  // }
+  
 };
