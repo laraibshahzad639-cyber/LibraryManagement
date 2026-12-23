@@ -42,7 +42,7 @@ export const getUsersController = async (req, res, next) => {
       meta,
     });
   } catch (error) {
-    console.log('check error', error);
+
     next(error);
   }
 };
@@ -52,7 +52,7 @@ export const getUsersByIdController = async (req, res, next) => {
 
     const users = await getUsersById(id);
 
-    console.log('DEBUG users:', users);
+
 
     if (!users) {
       return errorMessage(res, 404, 'Users  not found');
