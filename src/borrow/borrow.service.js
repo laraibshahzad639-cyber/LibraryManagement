@@ -26,34 +26,40 @@ export const myBorrowBook = async (userId) => {
     .include('book', (book) => book.select('author', 'title'))
     .all();
 };
-export const borrowHistory = async (role, userId, page1, limit1) => {
+export const borrowHistory = async ({
+  role,
+  userId,
+  page1 = 1,
+  limit1 = 10,
+}) => {
   const offset = (page1 - 1) * limit1;
-  
-  console.log('check  page and limit', page1, limit1);
-  if (role === 'ADMIN') {
-    return await db.orm.public.BorrowRecord.include('book', (book) =>
-      book.select('title', 'author')
-    )
-      .include('user', (user) => user.select('name'))
-      .limit(limit1)
-      .offset(offset)
+  let query = db.orm.public.BorrowRecord;
 
-      .all();
-  } else {
-    return await db.orm.public.BorrowRecord.where({ userId })
-      .include('book', (book) => book.select('title', 'author'))
-      .include('user', (user) => user.select('name'))
-      .limit(limit1)
-      .offset(offset)
-      .all();
+  if (role !== 'ADMIN') {
+    query = query.where({ userId });
   }
 
-  return await db.orm.public.BorrowRecord.include('book', (book) =>
-    book.select('title', 'author')
-  )
+  const countQuery = query.aggregate((c) => ({
+    total: c.count(),
+  }));
+
+  const dataQuery = query
+    .orderBy((t) => t.borrowedAt.desc())
+    .limit(limit1)
+    .offset(offset)
+    .include('book', (book) => book.select('title', 'author'))
     .include('user', (user) => user.select('name', 'email'))
     .all();
+
+  const [checkHistory, countResult] = await Promise.all([
+    dataQuery,
+    countQuery,
+  ]);
+  const meta = buildPaginationMeta(Number(countResult.total), page1, limit1);
+
+  return { checkHistory, meta };
 };
+
 export const getBorrowBookById = async (id) => {
   return await db.orm.public.BorrowRecord.where({ id }).first();
 };
@@ -63,62 +69,63 @@ export const returnBorrowBook = async (id) => {
     returnedAt: new Date(),
   });
 };
+
 export const getOverdueBorrowRecords = async (userId, role) => {
-  const currentDate = new Date();
+  const currentDate = new Date()
+  console.log('current time', currentDate);
 
-  let records;
+  let query = await db.orm.public.BorrowRecord.where({
+    status: 'BORROWED',
+    // dueDate: { lt: currentDate }
+  }).where((borrowRecord)=>borrowRecord.dueDate.lt(currentDate))
 
-  if (role === 'ADMIN') {
-    records = await db.orm.public.BorrowRecord.where({
-      status: 'BORROWED',
-    })
-      .include('user', (user) => user.select('name'))
-      .all();
-  } else {
-    records = await db.orm.public.BorrowRecord.where({
-      userId,
-      status: 'BORROWED',
-    })
-      .include('user', (user) => user.select('name'))
-      .all();
+  /**
+   * admin => list of admin [] :  admins.map((user)=>user.role) | admins.map((admin)=>admin.role) 
+   * 
+   */
+
+  if (role !== 'ADMIN') {
+    query = query.where({ userId });
   }
 
-  const overdueBorrowBooks = records.filter((record) => {
-    if (record.dueDate < currentDate) {
-      return true;
-    } else {
-      return false;
-    }
-  });
-
-  overdueBorrowBooks.sort((a, b) => {
-    return new Date(a.dueDate) - new Date(b.dueDate);
-  });
+  const overdueBorrowBooks = query
+    .include('user', (user) => user.select('name'))
+    .include('book', (book) => book.select('title', 'author'))
+    .all();
 
   return overdueBorrowBooks;
 };
-export const getAllBorrowBooks = async ({userId, role,page1,limit1}) => {
-    const offset = (page1 - 1) * limit1;
-    let query=db.orm.public.BorrowRecord
-    if(role==='ADMIN'){
-      query=query.where({status:'BORROWED'})
-    }
-    const countQuery = query.aggregate((c) => ({
-      
-    total: c.count()
-    
-  }));
-  console.log("check query count",countQuery)
-    const dataQuery=query.limit(limit1).offset(offset).
-      include('book',(book)=>book.select('author','title'))
-      .include('user',(user)=>user.select('name','email','role')).all()
-   
-    
-      const [borowBooks, countResult] = await Promise.all([dataQuery, countQuery]);
-      const meta = buildPaginationMeta(Number(countResult.total), page1, limit1);
-      console.log("check meta",meta)
-    
-      return {borowBooks,meta}
 
-  
+export const getAllBorrowBooks = async ({ userId, role, page1, limit1 }) => {
+  const offset = (page1 - 1) * limit1;
+  let query = db.orm.public.BorrowRecord;
+  if (role !== 'ADMIN') {
+    query = query.where({ status: 'BORROWED', userId });
+  }
+
+  const countQuery = query.aggregate((c) => ({
+    total: c.count(),
+  }));
+  console.log('check query count', countQuery);
+  const dataQuery = query
+    .limit(limit1)
+    .offset(offset)
+    .include('book', (book) => book.select('author', 'title'))
+    .include('user', (user) => user.select('name', 'email', 'role'))
+    .all();
+
+  const [borowBooks, countResult] = await Promise.all([dataQuery, countQuery]);
+  const meta = buildPaginationMeta(Number(countResult.total), page1, limit1);
+  console.log('check meta', meta);
+
+  return { borowBooks, meta };
+
+  // if (role === 'ADMIN') {
+  //   return await db.orm.public.BorrowRecord.where({ status: 'BORROWED' }).limit(limit1).offset(offset)
+  //     .include('book', (book) => book.select('author', 'title'))
+  //     .include('user', (user) =>
+  //       user.select('name', 'email', 'password', 'role')
+  //     )
+  //     .all();
+  // }
 };

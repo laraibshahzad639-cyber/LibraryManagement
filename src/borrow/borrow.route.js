@@ -4,7 +4,7 @@ import {
   addBorrowBooksController,
   borrowHistoryController,
   getBorrowBooksController,
-  getMyBorowBooksController,
+  // getMyBorowBooksController,
   getOverdueBorrowRecordsController,
   returnBorrowBooksController,
 } from './borrow.controller.js';
@@ -23,7 +23,7 @@ borrowRoute.post(
   authenticationMiddleware,
   addBorrowBooksController
 );
-borrowRoute.get('/my', authenticationMiddleware, getMyBorowBooksController);
+//borrowRoute.get('/my', authenticationMiddleware, getMyBorowBooksController);
 borrowRoute.get('/history', authenticationMiddleware, borrowHistoryController);
 borrowRoute.get(
   '/overdue',
@@ -35,7 +35,7 @@ borrowRoute.get(
 borrowRoute.get(
   '/',
   authenticationMiddleware,
-  isAdmin,
+
   getBorrowBooksController
 );
 borrowRoute.patch(

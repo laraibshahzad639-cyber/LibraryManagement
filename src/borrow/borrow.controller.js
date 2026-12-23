@@ -116,23 +116,23 @@ export const addBorrowBooksController = async (req, res, next) => {
   }
 };
 
-export const getMyBorowBooksController = async (req, res, next) => {
-  try {
-    const userId = req.user.userId;
-    const getMyBook = await myBorrowBook(userId);
-    if (!getMyBook || getMyBook.length == 0) {
-      return errorMessage(res, 404, 'My borrow book not exist');
-    }
-    return sucessMessage(
-      res,
-      200,
-      'My borrow book fetched sucessfully',
-      getMyBook
-    );
-  } catch (error) {
-    next(error);
-  }
-};
+// export const getMyBorowBooksController = async (req, res, next) => {
+//   try {
+//     const userId = req.user.userId;
+//     const getMyBook = await myBorrowBook(userId);
+//     if (!getMyBook || getMyBook.length == 0) {
+//       return errorMessage(res, 404, 'My borrow book not exist');
+//     }
+//     return sucessMessage(
+//       res,
+//       200,
+//       'My borrow book fetched sucessfully',
+//       getMyBook
+//     );
+//   } catch (error) {
+//     next(error);
+//   }
+// };
 export const borrowHistoryController = async (req, res, next) => {
   try {
     const userId = req.user.userId;
@@ -141,7 +141,7 @@ export const borrowHistoryController = async (req, res, next) => {
     const page1 = Number(page) || 1;
     const limit1 = Number(limit) || 10;
 
-    const checkHistory = await borrowHistory(role, userId, page1, limit1);
+    const {checkHistory,meta} = await borrowHistory({role, userId, page1, limit1});
     if (!checkHistory) {
       return errorMessage(res, 404, 'History not found ');
     }
@@ -150,7 +150,9 @@ export const borrowHistoryController = async (req, res, next) => {
       res,
       200,
       'User borrow history fetched sucessfully',
-      checkHistory
+     {
+       checkHistory,meta
+     }
     );
   } catch (error) {
     next(error);
@@ -236,6 +238,7 @@ export const getOverdueBorrowRecordsController = async (req, res, next) => {
     const role = req.user.role;
 
     const overdueBooks = await getOverdueBorrowRecords(userId, role);
+    console.log("check over due books",overdueBooks)
 
     if (!overdueBooks || overdueBooks.length === 0) {
       return errorMessage(res, 404, 'No overdue books found');
