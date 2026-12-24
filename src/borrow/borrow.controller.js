@@ -141,19 +141,20 @@ export const borrowHistoryController = async (req, res, next) => {
     const page1 = Number(page) || 1;
     const limit1 = Number(limit) || 10;
 
-    const {checkHistory,meta} = await borrowHistory({role, userId, page1, limit1});
+    const { checkHistory, meta } = await borrowHistory({
+      role,
+      userId,
+      page1,
+      limit1,
+    });
     if (!checkHistory) {
       return errorMessage(res, 404, 'History not found ');
     }
 
-    return sucessMessage(
-      res,
-      200,
-      'User borrow history fetched sucessfully',
-     {
-       checkHistory,meta
-     }
-    );
+    return sucessMessage(res, 200, 'User borrow history fetched sucessfully', {
+      checkHistory,
+      meta,
+    });
   } catch (error) {
     next(error);
   }
@@ -238,7 +239,7 @@ export const getOverdueBorrowRecordsController = async (req, res, next) => {
     const role = req.user.role;
 
     const overdueBooks = await getOverdueBorrowRecords(userId, role);
-    console.log("check over due books",overdueBooks)
+    console.log('check over due books', overdueBooks);
 
     if (!overdueBooks || overdueBooks.length === 0) {
       return errorMessage(res, 404, 'No overdue books found');
@@ -259,24 +260,24 @@ export const getBorrowBooksController = async (req, res, next) => {
     const userId = req.user.userId;
     const role = req.user.role;
 
-   const { page, limit } = req.query;
-    
+    const { page, limit } = req.query;
+
     const page1 = Number(page) || 1;
     const limit1 = Number(limit) || 10;
 
-    const {borowBooks,meta} = await getAllBorrowBooks({userId, role,page1,limit1});
+    const { borowBooks, meta } = await getAllBorrowBooks({
+      userId,
+      role,
+      page1,
+      limit1,
+    });
     if (!borowBooks || borowBooks.length == 0) {
       return errorMessage(res, 404, 'No Borrow book found');
     }
-    return sucessMessage(
-      res,
-      200,
-      'BorrowBooks fetched sucessfully',
-      {
-        borowBooks,
-        meta
-      }
-    );
+    return sucessMessage(res, 200, 'BorrowBooks fetched sucessfully', {
+      borowBooks,
+      meta,
+    });
   } catch (error) {
     next(error);
   }

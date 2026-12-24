@@ -9,3 +9,11 @@ export const loginUser = async (email) => {
 export const getMyUsers = async (userId) => {
   return await db.orm.public.User.where({ id: userId }).first();
 };
+
+export const handleGoogleLogin = async ({ name, email, googleId }) => {
+  let user = await db.orm.public.User.where({ email }).first();
+  if (!user) {
+    user = await db.orm.public.User.create({ name, email, googleId });
+  }
+  return user;
+};

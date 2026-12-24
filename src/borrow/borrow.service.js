@@ -71,17 +71,17 @@ export const returnBorrowBook = async (id) => {
 };
 
 export const getOverdueBorrowRecords = async (userId, role) => {
-  const currentDate = new Date()
+  const currentDate = new Date();
   console.log('current time', currentDate);
 
   let query = await db.orm.public.BorrowRecord.where({
     status: 'BORROWED',
     // dueDate: { lt: currentDate }
-  }).where((borrowRecord)=>borrowRecord.dueDate.lt(currentDate))
+  }).where((borrowRecord) => borrowRecord.dueDate.lt(currentDate));
 
   /**
-   * admin => list of admin [] :  admins.map((user)=>user.role) | admins.map((admin)=>admin.role) 
-   * 
+   * admin => list of admin [] :  admins.map((user)=>user.role) | admins.map((admin)=>admin.role)
+   *
    */
 
   if (role !== 'ADMIN') {

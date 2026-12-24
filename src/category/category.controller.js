@@ -57,21 +57,17 @@ export const addCategoriesController = async (req, res, next) => {
 };
 export const getCategoryController = async (req, res, next) => {
   try {
-    const {page,limit}=req.query
-    const page1=Number(page)||1
-    const limit1=Number(limit)||10
-    const {getCategory,meta} = await getAllCategories({page1,limit1});
+    const { page, limit } = req.query;
+    const page1 = Number(page) || 1;
+    const limit1 = Number(limit) || 10;
+    const { getCategory, meta } = await getAllCategories({ page1, limit1 });
     if (!getCategory || getCategory.length == 0) {
       return errorMessage(res, 404, 'Categories not exist');
     }
-    return sucessMessage(
-      res,
-      200,
-      'Categories fetched sucessfully',
-     {
-       getCategory,meta
-     }
-    );
+    return sucessMessage(res, 200, 'Categories fetched sucessfully', {
+      getCategory,
+      meta,
+    });
   } catch (error) {
     next(error);
   }

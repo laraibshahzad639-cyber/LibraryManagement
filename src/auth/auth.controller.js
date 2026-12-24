@@ -1,5 +1,10 @@
 import { errorMessage } from '../utils/errorMessage.js';
-import { getMyUsers, loginUser, registerUser } from './auth.service.js';
+import {
+  getMyUsers,
+  handleGoogleLogin,
+  loginUser,
+  registerUser,
+} from './auth.service.js';
 import jwt from 'jsonwebtoken';
 import argon2 from 'argon2';
 import { sucessMessage } from '../utils/sucessMessage.js';
@@ -131,6 +136,31 @@ export const getMyUsersController = async (req, res, next) => {
     );
   } catch (error) {
     console.error('getMyUsersController', error);
+    next(error);
+  }
+};
+export const googleCallBackController = async (req, res, next) => {
+  try {
+    const { name, email, googleId } = req.body;
+
+    const user = await handleGoogleLogin({ name, email, googleId });
+    const accessToken = jwt.sign(
+      { userId: user.id, role: user.role },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: '2d',
+        algorithm: 'HS256',
+      }
+    );
+    res.cookie('access_token', accessToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge: 2 * 24 * 60 * 60 * 1000,
+      path: '/',
+    });
+    return sucessMessage(res, 200, 'Google login SuccessFull', user);
+  } catch (error) {
     next(error);
   }
 };

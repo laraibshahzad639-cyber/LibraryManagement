@@ -15,7 +15,6 @@ export const getAllAuditLogsController = async (req, res, next) => {
     let validOrder =
       createdAt === 'asc' ? 'asc' : createdAt === 'desc' ? 'desc' : undefined;
 
-   
     if (
       outcome !== undefined &&
       outcome !== 'SUCCESS' &&
@@ -29,7 +28,7 @@ export const getAllAuditLogsController = async (req, res, next) => {
       action !== 'REGISTER' &&
       action !== 'UPDATE' &&
       action !== 'DELETE' &&
-      action!=='RETURN'&&
+      action !== 'RETURN' &&
       action !== 'BORROW'
     ) {
       return errorMessage(res, 400, 'Invalid Action');

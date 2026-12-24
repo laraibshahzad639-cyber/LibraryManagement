@@ -12,6 +12,8 @@ import { dashboardRoute } from './src/dashboard/dashboard.route.js';
 import { auditRoute } from './src/auditlog/audit.log.route.js';
 import cors from 'cors';
 import helmet from 'helmet';
+import session from 'express-session';
+import passport from 'passport';
 
 dotenv.config();
 const app = express();
@@ -19,6 +21,25 @@ app.use(cors());
 app.use(helmet());
 app.use(express.json());
 app.use(cookieParser());
+const isProd = process.env.NODE_ENV === 'production';
+if (isProd) app.set('trust proxy', 1);
+
+app.use(
+  session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,
+      secure: isProd,
+      sameSite: 'lax',
+      maxAge: 24 * 60 * 60 * 1000,
+    },
+  })
+);
+
+app.use(passport.initialize());
+app.use(passport.session());
 app.use('/api/auth', route);
 app.use('/api/users', router);
 app.use('/api/books', router1);

@@ -57,7 +57,8 @@ model User {
   id            String         @id @onCreate(uuid())
   name          String
   email         String         @unique
-  password      String
+  password      String?
+  googleId      String?        @unique
   role          Role           @default(USER)
   isActive      Boolean        @default(true)
   isDeleted     Boolean        @default(false)

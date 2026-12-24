@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'643fb46cc4af8958f77dfa7791ae5917874131fdce1f5680de0ba01c7f2a78df'>;
+  StorageHashBase<'845ca2b4dc81f7b5566a83ec16d8a03bf28da0225a6816b7a5cf9012734ff3e3'>;
 export type ExecutionHash =
   ExecutionHashBase<'b5c0947dacbe6e62e44d09102569941a0bdc96702b9b1fa63eb46a12b9d921cc'>;
 export type ProfileHash =
@@ -759,6 +759,7 @@ export namespace Models {
   export type public_User = {
     createdAt: FieldOutputTypes['public']['User']['createdAt'];
     email: FieldOutputTypes['public']['User']['email'];
+    googleId: FieldOutputTypes['public']['User']['googleId'];
     id: FieldOutputTypes['public']['User']['id'];
     isActive: FieldOutputTypes['public']['User']['isActive'];
     isDeleted: FieldOutputTypes['public']['User']['isDeleted'];
@@ -1176,6 +1177,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly googleId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -1211,7 +1218,7 @@ type ContractBase = Omit<
                 readonly password: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly role: {
@@ -1226,7 +1233,10 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['email'] }];
+              uniques: readonly [
+                { readonly columns: readonly ['email'] },
+                { readonly columns: readonly ['googleId'] },
+              ];
               indexes: readonly [];
               foreignKeys: readonly [];
             };
@@ -1687,6 +1697,13 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                 };
               };
+              readonly googleId: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/text@1';
+                };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: {
@@ -1716,7 +1733,7 @@ type ContractBase = Omit<
                 };
               };
               readonly password: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: {
                   readonly kind: 'scalar';
                   readonly codecId: 'pg/text@1';
@@ -1760,6 +1777,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly email: { readonly column: 'email' };
+                readonly googleId: { readonly column: 'googleId' };
                 readonly id: { readonly column: 'id' };
                 readonly isActive: { readonly column: 'isActive' };
                 readonly isDeleted: { readonly column: 'isDeleted' };
