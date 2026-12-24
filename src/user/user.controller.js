@@ -16,11 +16,6 @@ export const getUsersController = async (req, res, next) => {
     const userId = req.user.userId;
     const userRole = req.user.role;
 
-    const users = await getUsersById(id);
-    if (!users) {
-      return errorMessage(res, 404, 'Users not found');
-    }
-
     const { getUsers, meta } = await getAllUsers({
       id,
       name,
@@ -31,10 +26,6 @@ export const getUsersController = async (req, res, next) => {
       page1,
       limit1,
     });
-    console.log('check users ', getUsers);
-    if (getUsers.isDeleted === true) {
-      return errorMessage(res, 404, 'Deleted users not allowed ');
-    }
     const safeUsers = getUsers.map(({ password: _password, ...user }) => user);
 
     return sucessMessage(res, 200, 'Users fetched sucess fully', {

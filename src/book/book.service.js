@@ -7,10 +7,14 @@ export const getBooksBycategory = async (categoryId) => {
   return db.orm.public.Book.where({ categoryId }).all();
 };
 
+export const updateBook = async (id, data) => {
+  return await db.orm.public.Book.where({ id }).update(data);
+};
+
 export const getAllBooks = async ({
   page1,
   limit1,
-  categoryId1,
+  categoryId,
   available,
   sortBy,
   title,
@@ -21,8 +25,13 @@ export const getAllBooks = async ({
 
   let query = db.orm.public.Book;
 
-  if (categoryId1 && categoryId1 !== 'undefined') {
-    query = query.where({ categoryId: categoryId1 });
+  if (categoryId && categoryId !== 'undefined') {
+    query = query.where({ categoryId });
+  }
+  if (available === 'true') {
+    query = query.where((b) => b.availableCopies.gt(0));
+  } else if (available === 'false') {
+    query = query.where((b) => b.availableCopies.lte(0));
   }
   if (title) {
     query = query.where((u) => u.title.ilike(`%${title}%`));
@@ -37,7 +46,12 @@ export const getAllBooks = async ({
 
   const dataQuery = query
     .orderBy((b) => {
-      const field = sortBy === 'title' ? b.title : b.createdAt;
+      const field =
+        sortBy === 'title'
+          ? b.title
+          : sortBy === 'author'
+            ? b.author
+            : b.createdAt;
       return sort === 'desc' ? field.desc() : field.asc();
     })
     .limit(limit1)

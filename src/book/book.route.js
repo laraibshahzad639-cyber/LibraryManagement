@@ -5,6 +5,7 @@ import {
   AddBooksController,
   getAllBooksController,
   getBookByIdController,
+  updateBooksController,
 } from './book.controller.js';
 import { rateLimit } from 'express-rate-limit';
 const addBooksLimit = rateLimit({
@@ -24,5 +25,11 @@ router1.post(
   AddBooksController
 );
 router1.get('/', authenticationMiddleware, getAllBooksController);
+router1.patch(
+  '/:id',
+  authenticationMiddleware,
+  isAdmin,
+  updateBooksController
+);
 router1.get('/:id', authenticationMiddleware, getBookByIdController);
 export { router1 };

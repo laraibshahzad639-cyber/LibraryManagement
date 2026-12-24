@@ -22,15 +22,18 @@ export const getAllAuditLogsController = async (req, res, next) => {
     ) {
       return errorMessage(res, 400, 'Invalid outcome');
     }
-    if (
-      action !== undefined &&
-      action !== 'CREATE' &&
-      action !== 'REGISTER' &&
-      action !== 'UPDATE' &&
-      action !== 'DELETE' &&
-      action !== 'RETURN' &&
-      action !== 'BORROW'
-    ) {
+    const validActions = [
+      'CREATE',
+      'UPDATE',
+      'REGISTER',
+      'DELETE',
+      'BORROW',
+      'RETURN',
+      'LOGIN',
+      'ROLE_CHANGE',
+      'STATUS_CHANGE',
+    ];
+    if (action !== undefined && !validActions.includes(action)) {
       return errorMessage(res, 400, 'Invalid Action');
     }
     const [auditLogs, meta] = await getAuditLogs(

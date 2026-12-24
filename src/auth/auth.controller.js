@@ -10,6 +10,7 @@ import argon2 from 'argon2';
 import { sucessMessage } from '../utils/sucessMessage.js';
 import { addAuditLogs } from '../auditlog/audit.log.service.js';
 import { loginSchema, registerSchema } from './auth.validator.js';
+import { FRONTEND_URL } from './auth.route.js';
 
 export const registerUserController = async (req, res, next) => {
   try {
@@ -88,7 +89,7 @@ export const loginUserController = async (req, res, next) => {
     res.cookie('access_token', accessToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
+      sameSite: 'lax',
       maxAge: 2 * 24 * 60 * 60 * 1000,
       path: '/',
     });
@@ -107,7 +108,7 @@ export const logoutUserController = async (req, res, next) => {
     res.clearCookie('access_token', {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
+      sameSite: 'lax',
 
       path: '/',
     });
@@ -140,27 +141,45 @@ export const getMyUsersController = async (req, res, next) => {
   }
 };
 export const googleCallBackController = async (req, res, next) => {
+  const failureUrl = `${FRONTEND_URL}/login?error=oauth_failed`;
+
   try {
-    const { name, email, googleId } = req.body;
+    const { name, email, googleId } = req.user || {};
+
+    if (!email) {
+      return res.redirect(failureUrl);
+    }
 
     const user = await handleGoogleLogin({ name, email, googleId });
+
+    if (!user || user.isDeleted === true || user.isActive === false) {
+      return res.redirect(failureUrl);
+    }
+
+    if (!process.env.JWT_SECRET) {
+      throw new Error('JWT_SECRET is not defined in environment variables');
+    }
+
     const accessToken = jwt.sign(
-      { userId: user.id, role: user.role },
+      { userId: user.id, role: user.role, isActive: user.isActive },
       process.env.JWT_SECRET,
       {
         expiresIn: '2d',
         algorithm: 'HS256',
       }
     );
+
     res.cookie('access_token', accessToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
+      sameSite: 'lax',
       maxAge: 2 * 24 * 60 * 60 * 1000,
       path: '/',
     });
-    return sucessMessage(res, 200, 'Google login SuccessFull', user);
+
+    return res.redirect(`${FRONTEND_URL}/dashboard`);
   } catch (error) {
-    next(error);
+    console.error('Google OAuth callback error:', error);
+    return res.redirect(failureUrl);
   }
 };
