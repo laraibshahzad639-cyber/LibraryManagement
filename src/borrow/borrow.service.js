@@ -1,4 +1,3 @@
-import { createDataTypeLookup } from '@prisma/orm-postgres/components';
 import { db } from '../prisma/db.ts';
 import { buildPaginationMeta } from '../utils/pagination.js';
 
@@ -9,6 +8,13 @@ export const addBorrowBooks = async (data) => {
 export const getActiveBorrowRecords = async (userId) => {
   return await db.orm.public.BorrowRecord.where({
     userId,
+    status: 'BORROWED',
+  }).all();
+};
+
+export const getActiveBorrowRecordsByBook = async (bookId) => {
+  return await db.orm.public.BorrowRecord.where({
+    bookId,
     status: 'BORROWED',
   }).all();
 };

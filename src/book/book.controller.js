@@ -1,17 +1,27 @@
 import { errorMessage } from '../utils/errorMessage.js';
-import { addBooks, getAllBooks, getBooksById } from './book.service.js';
+import {
+  addBooks,
+  getAllBooks,
+  getBooksById,
+  updateBook,
+} from './book.service.js';
+import { getActiveBorrowRecordsByBook } from '../borrow/borrow.service.js';
 import { sucessMessage } from '../utils/sucessMessage.js';
-import { createDataTypeLookup } from '@prisma/orm-postgres/components';
 import { addAuditLogs } from '../auditlog/audit.log.service.js';
 
 export const AddBooksController = async (req, res, next) => {
   try {
-    const { title, author, isbn, totalCopies, description, categoryId } =
-      req.body;
+    const {
+      title,
+      author,
+      isbn,
+      totalCopies,
+      description,
+      categoryId,
+      isRestricted = false,
+    } = req.body;
     const ISBN = String(isbn);
     const availableCopies = Number(totalCopies);
-    console.log('availableCopies:', availableCopies);
-    console.log(ISBN);
 
     if (
       typeof title !== 'string' ||
@@ -21,7 +31,6 @@ export const AddBooksController = async (req, res, next) => {
       Number.isNaN(Number(totalCopies)) ||
       Number(totalCopies) <= 0
     ) {
-      console.log(ISBN);
       return errorMessage(res, 400, 'Invalid  books ');
     }
     const role = req.user.role;
@@ -36,7 +45,8 @@ export const AddBooksController = async (req, res, next) => {
         totalCopies: availableCopies,
         description,
         availableCopies,
-        categoryId,
+        categoryId: categoryId || null,
+        isRestricted: isRestricted === true,
       });
     }
 
@@ -48,6 +58,78 @@ export const AddBooksController = async (req, res, next) => {
   } catch (error) {
     console.log('Check error', error.message);
     console.log(error);
+    next(error);
+  }
+};
+
+export const updateBooksController = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const {
+      title,
+      author,
+      isbn,
+      description,
+      totalCopies,
+      categoryId,
+      isRestricted,
+    } = req.body;
+
+    const existingBook = await getBooksById(id);
+    if (!existingBook) {
+      return errorMessage(res, 404, 'Books not found ');
+    }
+
+    if (
+      typeof title !== 'string' ||
+      !title.trim() ||
+      typeof author !== 'string' ||
+      !author.trim() ||
+      typeof description !== 'string' ||
+      typeof isbn !== 'string' ||
+      Number.isNaN(Number(totalCopies)) ||
+      Number(totalCopies) <= 0
+    ) {
+      return errorMessage(res, 400, 'Invalid  books ');
+    }
+
+    const activeBorrows = await getActiveBorrowRecordsByBook(id);
+    const borrowedCopies = activeBorrows.length;
+    const newTotalCopies = Number(totalCopies);
+
+    if (newTotalCopies < borrowedCopies) {
+      return errorMessage(
+        res,
+        400,
+        `Total copies cannot be less than ${borrowedCopies} currently borrowed`
+      );
+    }
+
+    const updatedBook = await updateBook(id, {
+      title: title.trim(),
+      author: author.trim(),
+      isbn: String(isbn),
+      description,
+      totalCopies: newTotalCopies,
+      availableCopies: newTotalCopies - borrowedCopies,
+      categoryId: categoryId || existingBook.categoryId || null,
+      isRestricted:
+        typeof isRestricted === 'boolean'
+          ? isRestricted
+          : existingBook.isRestricted,
+    });
+
+    await addAuditLogs({
+      action: 'UPDATE',
+      actorId: req.user.userId,
+      actorEmail: req.user.email,
+      entity: 'BOOK',
+      entityId: id,
+      outcome: 'SUCCESS',
+    });
+
+    return sucessMessage(res, 200, 'Books updated Sucessfully', updatedBook);
+  } catch (error) {
     next(error);
   }
 };
