@@ -47,7 +47,7 @@ export const getUsersById = async (id) => {
 };
 export const deleteUsers = async (id, role, isDeleted) => {
   const result = await db.orm.public.User.where({ id }).update({ isDeleted });
-  console.log('check users deleted status type', typeof isDeleted);
+ 
   return result;
 };
 export const UsersStatus = async (id, isActive) => {

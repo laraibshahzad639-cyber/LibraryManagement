@@ -5,8 +5,6 @@ export const getAllAuditLogsController = async (req, res, next) => {
   try {
     const { page, limit, outcome, createdAt, action } = req.query;
 
-    // const page1 = Number(page) || 1;
-    // const limit1 = Number(limit) || 10;
     const page1 = Math.max(1, Number(page) || 1);
     const limit1 = Math.max(1, Number(limit) || 10);
 
@@ -29,6 +27,7 @@ export const getAllAuditLogsController = async (req, res, next) => {
       'DELETE',
       'BORROW',
       'RETURN',
+      
       'LOGIN',
       'ROLE_CHANGE',
       'STATUS_CHANGE',

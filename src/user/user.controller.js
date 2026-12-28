@@ -103,7 +103,7 @@ export const deleteUsersController = async (req, res, next) => {
     });
     return sucessMessage(res, 200, 'Users Deleted Sucessfully ', safeUser);
   } catch (error) {
-    console.log('check error', error);
+    
     next(error);
   }
 };
@@ -113,7 +113,7 @@ export const UsersSatusController = async (req, res, next) => {
     const userId = req.user.userId;
     const { isActive } = req.query;
 
-    console.log('check isActive type', typeof isActive);
+   
     const user = await getUsersById(id);
 
     if (!user) {
@@ -161,7 +161,7 @@ export const UsersSatusController = async (req, res, next) => {
       safeUser
     );
   } catch (error) {
-    console.log('check error', error);
+    
     next(error);
   }
 };

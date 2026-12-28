@@ -5,6 +5,7 @@ import {
   getMyUsersController,
   googleCallBackController,
   loginUserController,
+  gitHubCallBackController,
   logoutUserController,
   registerUserController,
 } from '../auth/auth.controller.js';
@@ -14,6 +15,20 @@ import { rateLimit } from 'express-rate-limit';
 export const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3000';
 
 const route = express.Router();
+// 1. Redirect user to GitHub for authentication
+route.get('/github', passport.authenticate('github', { session: false }));
+
+
+
+// GitHub OAuth Callback
+route.get(
+  '/github/callback',
+  passport.authenticate('github', {
+    session: false,
+    failureRedirect: `${FRONTEND_URL}/login?error=oauth_failed`,
+  }),
+  gitHubCallBackController
+);
 
 const loginRateLimiter = rateLimit({
   windowMs: 1 * 60 * 1000,
@@ -26,7 +41,7 @@ const loginRateLimiter = rateLimit({
 route.post('/', registerUserController);
 route.post('/login', loginRateLimiter, loginUserController);
 
-// Expose whether Google sign-in has been configured on the server
+
 route.get('/google/status', (_req, res) => {
   return res.status(200).json({
     status: true,
