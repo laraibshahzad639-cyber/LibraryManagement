@@ -15,6 +15,8 @@ import cors from 'cors';
 import helmet from 'helmet';
 import session from 'express-session';
 import passport from 'passport';
+import './src/config/github.passport.js';
+
 
 dotenv.config();
 const app = express();

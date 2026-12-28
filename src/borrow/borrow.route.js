@@ -23,7 +23,7 @@ borrowRoute.post(
   authenticationMiddleware,
   addBorrowBooksController
 );
-//borrowRoute.get('/my', authenticationMiddleware, getMyBorowBooksController);
+
 borrowRoute.get('/history', authenticationMiddleware, borrowHistoryController);
 borrowRoute.get(
   '/overdue',

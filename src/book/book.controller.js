@@ -56,8 +56,7 @@ export const AddBooksController = async (req, res, next) => {
 
     return sucessMessage(res, 201, 'Books Added Sucessfully', addBook);
   } catch (error) {
-    console.log('Check error', error.message);
-    console.log(error);
+    
     next(error);
   }
 };
@@ -164,7 +163,7 @@ export const getAllBooksController = async (req, res, next) => {
       meta,
     });
   } catch (error) {
-    console.log('check error', error);
+    
     next(error);
   }
 };

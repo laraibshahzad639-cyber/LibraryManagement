@@ -17,3 +17,17 @@ export const handleGoogleLogin = async ({ name, email, googleId }) => {
   }
   return user;
 };
+
+export const githubLogin = async ({ name, email, githubId }) => {
+  let user = await db.orm.public.User.where({ email }).first();
+
+  if (!user) {
+    user = await db.orm.public.User.create({
+      name,
+      email,
+      githubId,
+    });
+  }
+
+  return user;
+};

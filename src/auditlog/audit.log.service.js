@@ -5,10 +5,11 @@ export const getAuditLogs = async (
   limit1 = 10,
   role,
   userId,
-  validOrder,
+ validOrder = 'desc',
   outcome,
   action
 ) => {
+
   const offset = (page1 - 1) * limit1;
   let query = db.orm.public.AuditLog;
   if (role !== 'ADMIN') {
@@ -37,7 +38,7 @@ export const getAuditLogs = async (
   return [auditLogs, meta];
 };
 export const addAuditLogs = async (data) => {
-  return await db.orm.public.AuditLog.orderBy((p) => p.createdAt.desc()).create(
+  return await db.orm.public.AuditLog.create(
     data
   );
 };

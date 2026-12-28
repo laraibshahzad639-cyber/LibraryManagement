@@ -2,16 +2,15 @@ import { count } from 'node:console';
 import { db } from '../prisma/db.ts';
 
 export const getTotalBooks = async () => {
-  // const books = await db.orm.public.Book.all();
+  
   const books = await db.orm.public.Book.aggregate((a) => ({
     count: a.count(),
   }));
 
-  //   return books.length;
+ 
   return books;
 };
 export const getTotalCategries = async () => {
-  //   const categories = await db.orm.public.Category.all();
   const categories = await db.orm.public.Category.aggregate((c) => ({
     count: c.count(),
   }));
@@ -40,7 +39,7 @@ export const getOverdueRecords = async (now = new Date()) => {
     .aggregate((u) => ({
       count: u.count(),
     }));
-  console.log(totaloverdue);
+
   return totaloverdue;
 };
 
