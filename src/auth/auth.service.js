@@ -28,8 +28,6 @@ export const handleGoogleLogin = async ({ name, email, googleId }) => {
   return user;
 };
 
-
-
 export const githubLogin = async ({ name, email, githubId }) => {
   let user = await db.orm.public.User.where({ email }).first();
 
@@ -39,10 +37,8 @@ export const githubLogin = async ({ name, email, githubId }) => {
       email,
       githubId,
     });
-  
-  }
-  else if(!user.githubId){
-    await db.orm.public.User.where({ id: user.id }).update({ githubId});
+  } else if (!user.githubId) {
+    await db.orm.public.User.where({ id: user.id }).update({ githubId });
     user = await db.orm.public.User.where({ id: user.id }).first();
   }
 

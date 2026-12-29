@@ -79,7 +79,6 @@ export const returnBorrowBook = async (id) => {
 export const getOverdueBorrowRecords = async (userId, role) => {
   const currentDate = new Date();
 
-
   let query = await db.orm.public.BorrowRecord.where({
     status: 'BORROWED',
     // dueDate: { lt: currentDate }
@@ -112,7 +111,7 @@ export const getAllBorrowBooks = async ({ userId, role, page1, limit1 }) => {
   const countQuery = query.aggregate((c) => ({
     total: c.count(),
   }));
-  
+
   const dataQuery = query
     .limit(limit1)
     .offset(offset)
@@ -122,8 +121,6 @@ export const getAllBorrowBooks = async ({ userId, role, page1, limit1 }) => {
 
   const [borowBooks, countResult] = await Promise.all([dataQuery, countQuery]);
   const meta = buildPaginationMeta(Number(countResult.total), page1, limit1);
-  
+
   return { borowBooks, meta };
-
-
 };

@@ -18,8 +18,6 @@ const route = express.Router();
 // 1. Redirect user to GitHub for authentication
 route.get('/github', passport.authenticate('github', { session: false }));
 
-
-
 // GitHub OAuth Callback
 route.get(
   '/github/callback',
@@ -40,7 +38,6 @@ const loginRateLimiter = rateLimit({
 
 route.post('/', registerUserController);
 route.post('/login', loginRateLimiter, loginUserController);
-
 
 route.get('/google/status', (_req, res) => {
   return res.status(200).json({

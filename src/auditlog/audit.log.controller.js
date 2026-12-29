@@ -27,7 +27,7 @@ export const getAllAuditLogsController = async (req, res, next) => {
       'DELETE',
       'BORROW',
       'RETURN',
-      
+
       'LOGIN',
       'ROLE_CHANGE',
       'STATUS_CHANGE',

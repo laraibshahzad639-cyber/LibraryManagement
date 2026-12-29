@@ -49,4 +49,3 @@ passport.deserializeUser((user, done) => {
 
 export { GOOGLE_ENABLED };
 export default passport;
-

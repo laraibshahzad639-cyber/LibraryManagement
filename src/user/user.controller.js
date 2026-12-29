@@ -4,9 +4,11 @@ import {
   deleteUsers,
   getAllUsers,
   getUsersById,
+  uploadImage,
   UsersStatus,
 } from './user.service.js';
 import { addAuditLogs } from '../auditlog/audit.log.service.js';
+import { upload } from '../middleware/uploads.js';
 export const getUsersController = async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -103,7 +105,6 @@ export const deleteUsersController = async (req, res, next) => {
     });
     return sucessMessage(res, 200, 'Users Deleted Sucessfully ', safeUser);
   } catch (error) {
-    
     next(error);
   }
 };
@@ -113,7 +114,6 @@ export const UsersSatusController = async (req, res, next) => {
     const userId = req.user.userId;
     const { isActive } = req.query;
 
-   
     const user = await getUsersById(id);
 
     if (!user) {
@@ -161,7 +161,24 @@ export const UsersSatusController = async (req, res, next) => {
       safeUser
     );
   } catch (error) {
-    
+    next(error);
+  }
+};
+export const uploadImageController = async (req, res, next) => {
+  try {
+    if (!req.file) {
+      return errorMessage(res, 400, 'No file Uplaod');
+    }
+    const userId = req.user.userId;
+    const imageUrl = `/uploads/${req.file.filename}`;
+    const uploadedUser = await uploadImage({ userId, imageUrl });
+
+    if (!uploadedUser) {
+      return errorMessage(res, 404, 'User not found ');
+    }
+    return sucessMessage(res, 201, 'Image uplaod successfully', uploadedUser);
+  } catch (error) {
+    console.log('check error', error);
     next(error);
   }
 };

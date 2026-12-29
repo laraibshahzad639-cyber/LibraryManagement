@@ -47,9 +47,24 @@ export const getUsersById = async (id) => {
 };
 export const deleteUsers = async (id, role, isDeleted) => {
   const result = await db.orm.public.User.where({ id }).update({ isDeleted });
- 
+
   return result;
 };
 export const UsersStatus = async (id, isActive) => {
   return await db.orm.public.User.where({ id }).update({ isActive });
+};
+
+export const uploadImage = async ({ userId, imageUrl }) => {
+  const existingUser = await db.orm.public.User.where({ id: userId }).first();
+  console.log('check existing Users ', existingUser);
+
+  if (!existingUser) {
+    return null;
+  }
+
+  const updatedUser = await db.orm.public.User.where({ id: userId }).update({
+    imageUrl,
+  });
+
+  return updatedUser;
 };

@@ -2,12 +2,10 @@ import { count } from 'node:console';
 import { db } from '../prisma/db.ts';
 
 export const getTotalBooks = async () => {
-  
   const books = await db.orm.public.Book.aggregate((a) => ({
     count: a.count(),
   }));
 
- 
   return books;
 };
 export const getTotalCategries = async () => {

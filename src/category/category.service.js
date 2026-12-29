@@ -6,7 +6,6 @@ export const createCategory = async (data) => {
   ).create(data);
 };
 export const getCategories = async (name) => {
- 
   return await db.orm.public.Category.where({ name }).first();
 };
 export const getAllCategories = async ({ page1, limit1 }) => {
@@ -18,10 +17,8 @@ export const getAllCategories = async ({ page1, limit1 }) => {
   const dataQuery = query.limit(limit1).offset(offset).all();
   const [getCategory, countResult] = await Promise.all([dataQuery, countQuery]);
   const meta = buildPaginationMeta(Number(countResult.total), page1, limit1);
- 
 
   return { getCategory, meta };
-
 };
 export const deleteCategories = async (id) => {
   return await db.orm.public.Category.where({ id }).delete();

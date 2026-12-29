@@ -1,10 +1,9 @@
 import { errorMessage } from '../utils/errorMessage.js';
 import {
   getMyUsers,
- 
   handleGoogleLogin,
   loginUser,
-githubLogin,
+  githubLogin,
   registerUser,
 } from './auth.service.js';
 import jwt from 'jsonwebtoken';
@@ -46,7 +45,6 @@ export const registerUserController = async (req, res, next) => {
 
     return sucessMessage(res, 201, 'User register sucessfully', safeUser);
   } catch (error) {
- 
     next(error);
   }
 };
@@ -63,7 +61,7 @@ export const loginUserController = async (req, res, next) => {
     if (!user || user.isDeleted === true) {
       return errorMessage(res, 401, 'Invalid Email or Password');
     }
- 
+
     const isPasswordValid = await argon2.verify(user.password, password);
     if (!isPasswordValid) {
       return errorMessage(res, 401, 'Invalid Email or Password');
@@ -99,7 +97,6 @@ export const loginUserController = async (req, res, next) => {
       user: safeUser,
     });
   } catch (error) {
-  
     next(error);
   }
 };
@@ -136,7 +133,6 @@ export const getMyUsersController = async (req, res, next) => {
       safeUser
     );
   } catch (error) {
-  
     next(error);
   }
 };
@@ -179,7 +175,6 @@ export const googleCallBackController = async (req, res, next) => {
 
     return res.redirect(`${FRONTEND_URL}/dashboard`);
   } catch (error) {
-  
     return res.redirect(failureUrl);
   }
 };
@@ -188,7 +183,12 @@ export const gitHubCallBackController = async (req, res, next) => {
   const failureUrl = `${FRONTEND_URL}/login?error=oauth_failed`;
   try {
     const user = req.user;
-    if (!user || !user.email || user.isDeleted === true || user.isActive === false) {
+    if (
+      !user ||
+      !user.email ||
+      user.isDeleted === true ||
+      user.isActive === false
+    ) {
       return res.redirect(failureUrl);
     }
 

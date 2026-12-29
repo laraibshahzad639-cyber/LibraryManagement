@@ -17,9 +17,10 @@ import session from 'express-session';
 import passport from 'passport';
 import './src/config/github.passport.js';
 
-
 dotenv.config();
 const app = express();
+app.use('/uploads', express.static('uploads'));
+
 app.use(cors());
 app.use(helmet());
 app.use(express.json());

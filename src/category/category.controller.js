@@ -87,7 +87,7 @@ export const deleteCategorriesController = async (req, res, next) => {
       });
       return errorMessage(res, 404, 'Categories not found ');
     }
-    
+
     const deleteCategory = await deleteCategories(id);
     await addAuditLogs({
       action: 'DELETE',
@@ -152,7 +152,6 @@ export const updateCatehoriesControllers = async (req, res, next) => {
       ChangeCategory
     );
   } catch (error) {
-   
     next(error);
   }
 };
@@ -163,7 +162,6 @@ export const getCategoryByIdController = async (req, res, next) => {
     const getCategoryId = await getCategoryById(id);
 
     if (!getCategoryId || getCategoryId.length == 0) {
-      
       return errorMessage(res, 404, 'Category not found ');
     }
     return sucessMessage(
