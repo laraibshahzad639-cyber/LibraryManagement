@@ -3,13 +3,15 @@ import {
   deleteUsersController,
   getUsersByIdController,
   getUsersController,
+  uploadCloudinaryController,
   uploadImageController,
   UsersSatusController,
 } from './user.controller.js';
 import { authenticationMiddleware } from '../middleware/auth.middleware.js';
 import { isAdmin } from '../middleware/role.middleware.js';
 import { rateLimit } from 'express-rate-limit';
-import { upload } from '../middleware/uploads.js';
+import { uploadLocal } from '../middleware/uploads.js';
+import { uploadCloud } from '../middleware/uploads.js';
 
 const deleteRateLimiter = rateLimit({
   windowMs: 1 * 60 * 1000,
@@ -48,8 +50,13 @@ router.patch(
 router.patch(
   '/upload-image',
   authenticationMiddleware,
-  upload,
+  uploadLocal,
   uploadImageController
 );
-
+router.post(
+  '/upload',
+  authenticationMiddleware,
+  uploadCloud,
+  uploadCloudinaryController
+);
 export { router };

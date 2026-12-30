@@ -7,7 +7,7 @@ if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
 
-export const storage = multer.diskStorage({
+const diskStorage = multer.diskStorage({
   destination: (req, file, cb) => {
     cb(null, uploadDir);
   },
@@ -17,4 +17,7 @@ export const storage = multer.diskStorage({
   },
 });
 
-export const upload = multer({ storage }).single('image');
+export const uploadLocal = multer({ storage: diskStorage }).single('image');
+
+const memoryStorage = multer.memoryStorage();
+export const uploadCloud = multer({ storage: memoryStorage }).single('image');

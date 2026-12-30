@@ -56,7 +56,6 @@ export const UsersStatus = async (id, isActive) => {
 
 export const uploadImage = async ({ userId, imageUrl }) => {
   const existingUser = await db.orm.public.User.where({ id: userId }).first();
-  console.log('check existing Users ', existingUser);
 
   if (!existingUser) {
     return null;

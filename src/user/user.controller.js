@@ -8,7 +8,10 @@ import {
   UsersStatus,
 } from './user.service.js';
 import { addAuditLogs } from '../auditlog/audit.log.service.js';
-import { upload } from '../middleware/uploads.js';
+import { uploadLocal } from '../middleware/uploads.js';
+import { uploadCloud } from '../middleware/uploads.js';
+import cloudinary from '../config/cloudinary.config.js'; // <-- Add this at the top of user.controller.js
+
 export const getUsersController = async (req, res, next) => {
   try {
     const { id } = req.params;
@@ -176,9 +179,40 @@ export const uploadImageController = async (req, res, next) => {
     if (!uploadedUser) {
       return errorMessage(res, 404, 'User not found ');
     }
-    return sucessMessage(res, 201, 'Image uplaod successfully', uploadedUser);
+    const { password: _password, ...safeUser } = uploadedUser;
+    return sucessMessage(res, 201, 'Image uplaod successfully', safeUser);
   } catch (error) {
     console.log('check error', error);
+    next(error);
+  }
+};
+export const uploadCloudinaryController = async (req, res, next) => {
+  try {
+    if (!req.file) {
+      return errorMessage(res, 400, 'No file uploaded');
+    }
+    const userId = req.user.userId;
+    if (!userId) {
+      return errorMessage(res, 404, 'Invalid user id');
+    }
+    const cloudinaryResult = await new Promise((resolve, reject) => {
+      const stream = cloudinary.uploader.upload_stream(
+        { folder: 'users' },
+        (error, result) => {
+          if (error) return reject(error);
+          resolve(result);
+        }
+      );
+      stream.end(req.file.buffer);
+    });
+    const uploadedUser = await uploadImage({
+      userId,
+      imageUrl: cloudinaryResult.secure_url,
+    });
+    const { password: _password, ...safeUser } = uploadedUser;
+
+    return sucessMessage(res, 201, 'Image uploaded sucessfully', safeUser);
+  } catch (error) {
     next(error);
   }
 };
