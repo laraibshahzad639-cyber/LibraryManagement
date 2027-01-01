@@ -6,6 +6,7 @@ import { sucessMessage } from "../utils/sucessMessage.js"
 import { error } from "node:console"
 import { addAuditLogs } from "../auditlog/audit.log.service.js"
 import { getAllBooks, getBooksById } from "../book/book.service.js"
+import { role } from "@prisma/orm-postgres/contract-builder"
 
 
 export const addReviewsController=async(req, res , next)=>{
@@ -101,11 +102,20 @@ export const getAllReviewsController=async(req,res,next)=>{
 }
 export const updateReviewController=async(req,res, next)=>{
     try{ const{rating,comment}=req.body
+
      
            const userId=req.user.userId
+           const normalizeComment=comment.trim()
+           if(rating===undefined||rating===null||rating!==Number(rating)||rating<1||rating>5){
+            return errorMessage(res,400,"Invalid rating")
+           }
+           if(normalizeComment==undefined||!normalizeComment){
+            return errorMessage(res,400,"Empty comment not allowed")
+           }
            const role=req.user.role
            const {id}=req.params
             const getReviews = await getReviewById(id);
+            
     if (!getReviews) {
          await addAuditLogs({
                   action: 'UPDATE',
@@ -148,33 +158,51 @@ export const updateReviewController=async(req,res, next)=>{
         next(error)
     }
 }
-export const deleteReviewController=async(req,res,next)=>{
-    try{
-        const userId=req.user.userId
-        const {id}=req.params
-        const getReviews=await getReviewById(id)
-        if(!getReviews){
-            return errorMessage(res,404,"Reviews not found")
-        }
-        if(getReviews.userId!==userId){
-            return errorMessage(res,403,"You can delete their own  reviews")
-        }
-        const deleteReview=await deleteReviews(id)
-        return sucessMessage(res,200,"Reviews  deleted",deleteReview)
-
-    }catch(error){
-        next(error)
+export const deleteReviewController = async (req, res, next) => {
+  try {
+    const userId = req.user.userId;
+    const role = req.user.role;
+    const { id } = req.params;
+    const getReviews = await getReviewById(id);
+    if (!getReviews) {
+      return errorMessage(res, 404, "Reviews not found");
     }
-}
+    if (role !== 'ADMIN' && getReviews.userId !== userId) {
+      return errorMessage(
+        res,
+        403,
+        "you  can delete only their own reviews",
+        getReviews
+      );
+    }
+    const deleteReview = await deleteReviews(id);
+    return sucessMessage(res, 200, "Reviews deleted", deleteReview);
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const getMyReviewsController = async (req, res, next) => {
   try {
     const userId = req.user.userId;
     
-        const {page,limit}=req.query
+        const {page,limit,sort}=req.query
          const page1 = Math.max(1, Number(page) || 1);
     const limit1 = Math.max(1, Number(limit) || 10);
     const validsortReviews = ['newest', 'oldest', 'highest', 'lowest'];
-    if(sort!=='newest' && sort!=='oldest' && sort!=='highest' && sort!=='lowest'){
+   
+
+    if (!userId) {
+      return errorMessage(res, 401, "User Id not found");
+    }
+
+    const myReviews = await getMyReviews(userId,page1,limit1);
+
+    if (!myReviews || myReviews.length === 0) {
+      return errorMessage(res, 404, "My reviews not found");
+    }
+
+     if(sort!=='newest' && sort!=='oldest' && sort!=='highest' && sort!=='lowest'){
         return errorMessage(res,400,"Invalid sort parameter")
     }
     if(sort==='newest'){
@@ -190,17 +218,6 @@ export const getMyReviewsController = async (req, res, next) => {
         myReviews.sort((a, b) => a.rating - b.rating);
        }
 
-
-    if (!userId) {
-      return errorMessage(res, 401, "User Id not found");
-    }
-
-    const myReviews = await getMyReviews(userId,page1,limit1);
-
-    if (!myReviews || myReviews.length === 0) {
-      return errorMessage(res, 404, "My reviews not found");
-    }
-
     return sucessMessage(res, 200, "My reviews fetched successfully", myReviews);
   } catch (error) {
     console.log("check errors", error);
@@ -212,10 +229,15 @@ export const getMyReviewsBooksController = async (req, res, next) => {
   try {
     const { bookId } = req.params;
     const userId = req.user.userId;
-    const {page,limit,sort}=req.query
-        const page1 = Math.max(1, Number(page) || 1);
-    const limit1 = Math.max(1, Number(limit) || 10);
+    const {sort}=req.query
+       
     const validsortReviews = ['newest', 'oldest', 'highest', 'lowest'];
+    
+    const myReview = await getMyReviewsBooks({ bookId, userId });
+    if (!myReview || myReview.length === 0) {
+      return errorMessage(res, 404, "My Review Books not found");
+    }
+     
     if(sort!=='newest' && sort!=='oldest' && sort!=='highest' && sort!=='lowest'){
         return errorMessage(res,400,"Invalid sort parameter")
     }
@@ -231,14 +253,9 @@ export const getMyReviewsBooksController = async (req, res, next) => {
        if(sort==='lowest'){
         myReview.sort((a, b) => a.rating - b.rating);
        }
-    const myReview = await getMyReviewsBooks({ bookId, userId,page1,limit1 });
     
 
-    if (!myReview || myReview.length === 0) {
-      return errorMessage(res, 404, "My Review Books not found");
-    }
-     
-
+   
     return sucessMessage(res, 200, "My review books fetched successfully", myReview);
   } catch (error) {
     next(error);

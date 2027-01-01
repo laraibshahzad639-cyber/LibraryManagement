@@ -11,7 +11,7 @@ export const addReviews=async({userId,role,bookId,rating,comment})=>{
 export const getReviews=async({page1,limit1})=>{
      const offset = (page1 - 1) * limit1;
 
-const dataQuery = db.orm.public.Review.limit(limit1).offset(offset).all();
+const dataQuery = db.orm.public.Review.limit(limit1).offset(offset).include('user',(user)=>user.select('name')).all();
 const countQuery = db.orm.public.Review.aggregate((c) => ({
     total: c.count(),
   }));
@@ -43,9 +43,9 @@ export const getMyReviews=async(userId,page1,limit1)=>{
       const offset = (page1 - 1) * limit1;
     return await db.orm.public.Review.where({ userId}).limit(limit1).offset(offset).all()
 }
-export const getMyReviewsBooks = async ({ bookId, userId,page1,limit1 }) => {
-    const offset=(page1-1)*limit1
-  return await db.orm.public.Review.include('book',(book)=>book.select('title','author','isbn')).where({ userId, bookId }).limit(limit1).offset(offset).all();
+export const getMyReviewsBooks = async ({ bookId, userId }) => {
+  
+  return await db.orm.public.Review.include('book',(book)=>book.select('title','author','isbn')).where({ userId, bookId }).all();
 };
 
 export const getReviewBook = async () => {
