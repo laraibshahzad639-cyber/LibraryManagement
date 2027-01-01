@@ -32,6 +32,7 @@ enum AuditEntity {
   BOOK
   BORROW_RECORD
   CATEGORY
+  REVIEW
 }
 
 model AuditLog {
@@ -67,6 +68,23 @@ model User {
   createdAt     DateTime       @default(now())
   borrowRecords BorrowRecord[]
   auditLogs     AuditLog[]
+  reviews       Review[]
+}
+
+model Review {
+  id        String   @id @onCreate(uuid())
+  userId    String
+  bookId    String
+ 
+  comment   String?
+  rating    Int
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, bookId])
+  @@index([bookId, createdAt])
+  @@index([bookId, rating])
 }
 
 model Category {
@@ -91,6 +109,7 @@ model Book {
   createdAt       DateTime       @default(now())
   category        Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   borrowRecords   BorrowRecord[]
+  reviews         Review[]
 }
 
 //M-06

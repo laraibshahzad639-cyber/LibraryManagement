@@ -141,7 +141,7 @@ export const getAllBooksController = async (req, res, next) => {
     const limit1 = Math.max(1, Number(limit) || 10);
     const sort = req.query.sort === 'desc' ? 'desc' : 'asc';
 
-    const { books, meta } = await getAllBooks({
+    const { books, meta ,reviewCount} = await getAllBooks({
       page1,
       limit1,
       categoryId,
@@ -158,6 +158,7 @@ export const getAllBooksController = async (req, res, next) => {
     }
 
     return sucessMessage(res, 200, 'Books Fetched successfully', {
+      reviewCount,
       books,
       meta,
     });

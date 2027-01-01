@@ -16,6 +16,7 @@ import helmet from 'helmet';
 import session from 'express-session';
 import passport from 'passport';
 import './src/config/github.passport.js';
+import { reviewRoute } from './src/review/review.route.js';
 
 dotenv.config();
 const app = express();
@@ -51,6 +52,7 @@ app.use('/api/categories', CategoryRoute);
 app.use('/api/borrow', borrowRoute);
 app.use('/api/dashboard', dashboardRoute);
 app.use('/api/audit', auditRoute);
+app.use('/api/review',reviewRoute)
 app.use(notFoundMiddleware);
 app.use(errorhandlerMiddleware);
 

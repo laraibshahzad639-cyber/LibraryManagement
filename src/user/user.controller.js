@@ -188,6 +188,7 @@ export const uploadImageController = async (req, res, next) => {
 };
 export const uploadCloudinaryController = async (req, res, next) => {
   try {
+    
     if (!req.file) {
       return errorMessage(res, 400, 'No file uploaded');
     }

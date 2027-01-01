@@ -61,7 +61,7 @@ export const getAllBooks = async ({
   const [books, countResult] = await Promise.all([dataQuery, countQuery]);
   const meta = buildPaginationMeta(Number(countResult.total), page1, limit1);
 
-  return { books, meta };
+  return { books, meta, reviewCount: books.length };
 };
 
 export const getBooksById = async (id) => {

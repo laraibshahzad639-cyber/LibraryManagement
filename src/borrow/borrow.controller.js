@@ -23,6 +23,7 @@ export const addBorrowBooksController = async (req, res, next) => {
     const role = req.user.role;
     const userId = req.user.userId;
     const existingUser = await getUsersById(userId);
+    
     if (!existingUser) {
       return errorMessage(res, 404, 'Users not found');
     }
@@ -246,18 +247,28 @@ export const getBorrowBooksController = async (req, res, next) => {
 
     const page1 = Number(page) || 1;
     const limit1 = Number(limit) || 10;
+   
+    
 
-    const { borowBooks, meta } = await getAllBorrowBooks({
+    
+  
+
+    const { borowBooks, meta, reviewCount } = await getAllBorrowBooks({
       userId,
       role,
       page1,
       limit1,
     });
     if (!borowBooks || borowBooks.length == 0) {
+
       return errorMessage(res, 404, 'No Borrow book found');
     }
+  
+  
+  
     return sucessMessage(res, 200, 'BorrowBooks fetched sucessfully', {
       borowBooks,
+      reviewCount,
       meta,
     });
   } catch (error) {

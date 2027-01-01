@@ -27,7 +27,7 @@ export const registerUserController = async (req, res, next) => {
       return errorMessage(res, 400, 'Email already exist');
     }
     const hashedPassword = await argon2.hash(password);
-
+     
     const user = await registerUser({
       name,
       email,

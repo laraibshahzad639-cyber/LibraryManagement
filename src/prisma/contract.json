@@ -20,6 +20,10 @@
       "model": "Category",
       "namespace": "public"
     },
+    "Review": {
+      "model": "Review",
+      "namespace": "public"
+    },
     "User": {
       "model": "User",
       "namespace": "public"
@@ -88,6 +92,10 @@
               {
                 "name": "CATEGORY",
                 "value": "CATEGORY"
+              },
+              {
+                "name": "REVIEW",
+                "value": "REVIEW"
               }
             ]
           },
@@ -217,8 +225,12 @@
                 "cardinality": "N:1",
                 "nullable": true,
                 "on": {
-                  "localFields": ["actorId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "actorId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "User",
@@ -337,8 +349,12 @@
               "borrowRecords": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["bookId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "bookId"
+                  ]
                 },
                 "to": {
                   "model": "BorrowRecord",
@@ -349,11 +365,30 @@
                 "cardinality": "N:1",
                 "nullable": true,
                 "on": {
-                  "localFields": ["categoryId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "categoryId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Category",
+                  "namespace": "public"
+                }
+              },
+              "reviews": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "bookId"
+                  ]
+                },
+                "to": {
+                  "model": "Review",
                   "namespace": "public"
                 }
               }
@@ -477,8 +512,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["bookId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "bookId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "Book",
@@ -489,8 +528,12 @@
                 "cardinality": "N:1",
                 "nullable": false,
                 "on": {
-                  "localFields": ["userId"],
-                  "targetFields": ["id"]
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
                 },
                 "to": {
                   "model": "User",
@@ -567,8 +610,12 @@
               "books": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["categoryId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "categoryId"
+                  ]
                 },
                 "to": {
                   "model": "Book",
@@ -593,6 +640,113 @@
               },
               "namespaceId": "public",
               "table": "Category"
+            }
+          },
+          "Review": {
+            "fields": {
+              "bookId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "comment": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "rating": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "book": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "bookId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Book",
+                  "namespace": "public"
+                }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "bookId": {
+                  "column": "bookId"
+                },
+                "comment": {
+                  "column": "comment"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "rating": {
+                  "column": "rating"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Review"
             }
           },
           "User": {
@@ -688,8 +842,12 @@
               "auditLogs": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["actorId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "actorId"
+                  ]
                 },
                 "to": {
                   "model": "AuditLog",
@@ -699,11 +857,30 @@
               "borrowRecords": {
                 "cardinality": "1:N",
                 "on": {
-                  "localFields": ["id"],
-                  "targetFields": ["userId"]
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
                 },
                 "to": {
                   "model": "BorrowRecord",
+                  "namespace": "public"
+                }
+              },
+              "reviews": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "Review",
                   "namespace": "public"
                 }
               }
@@ -765,8 +942,8 @@
                   "prefix": "AuditLog_action_check"
                 },
                 {
-                  "expression": "\"entity\" IN ('USER', 'BOOK', 'BORROW_RECORD', 'CATEGORY')",
-                  "name": "AuditLog_entity_check_2b584793",
+                  "expression": "\"entity\" IN ('USER', 'BOOK', 'BORROW_RECORD', 'CATEGORY', 'REVIEW')",
+                  "name": "AuditLog_entity_check_1c381409",
                   "prefix": "AuditLog_entity_check"
                 },
                 {
@@ -849,12 +1026,16 @@
                   },
                   "onDelete": "setNull",
                   "source": {
-                    "columns": ["actorId"],
+                    "columns": [
+                      "actorId"
+                    ],
                     "namespaceId": "public",
                     "tableName": "AuditLog"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "public",
                     "tableName": "User"
                   }
@@ -862,26 +1043,35 @@
               ],
               "indexes": [
                 {
-                  "columns": ["actorId"],
+                  "columns": [
+                    "actorId"
+                  ],
                   "name": "AuditLog_actorId_idx_a58f6b4b",
                   "prefix": "AuditLog_actorId_idx",
                   "unique": false
                 },
                 {
-                  "columns": ["createdAt"],
+                  "columns": [
+                    "createdAt"
+                  ],
                   "name": "AuditLog_createdAt_idx_9575dbd7",
                   "prefix": "AuditLog_createdAt_idx",
                   "unique": false
                 },
                 {
-                  "columns": ["entity", "entityId"],
+                  "columns": [
+                    "entity",
+                    "entityId"
+                  ],
                   "name": "AuditLog_entity_entityId_idx_efadd7fc",
                   "prefix": "AuditLog_entity_entityId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -956,12 +1146,16 @@
                   },
                   "onDelete": "setNull",
                   "source": {
-                    "columns": ["categoryId"],
+                    "columns": [
+                      "categoryId"
+                    ],
                     "namespaceId": "public",
                     "tableName": "Book"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "public",
                     "tableName": "Category"
                   }
@@ -969,18 +1163,24 @@
               ],
               "indexes": [
                 {
-                  "columns": ["categoryId"],
+                  "columns": [
+                    "categoryId"
+                  ],
                   "name": "Book_categoryId_idx_15c304f2",
                   "prefix": "Book_categoryId_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": [
                 {
-                  "columns": ["isbn"]
+                  "columns": [
+                    "isbn"
+                  ]
                 }
               ]
             },
@@ -1071,12 +1271,16 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["userId"],
+                    "columns": [
+                      "userId"
+                    ],
                     "namespaceId": "public",
                     "tableName": "BorrowRecord"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "public",
                     "tableName": "User"
                   }
@@ -1087,12 +1291,16 @@
                   },
                   "onDelete": "cascade",
                   "source": {
-                    "columns": ["bookId"],
+                    "columns": [
+                      "bookId"
+                    ],
                     "namespaceId": "public",
                     "tableName": "BorrowRecord"
                   },
                   "target": {
-                    "columns": ["id"],
+                    "columns": [
+                      "id"
+                    ],
                     "namespaceId": "public",
                     "tableName": "Book"
                   }
@@ -1100,38 +1308,53 @@
               ],
               "indexes": [
                 {
-                  "columns": ["bookId"],
+                  "columns": [
+                    "bookId"
+                  ],
                   "name": "BorrowRecord_bookId_idx_3eec38a3",
                   "prefix": "BorrowRecord_bookId_idx",
                   "unique": false
                 },
                 {
-                  "columns": ["bookId", "status"],
+                  "columns": [
+                    "bookId",
+                    "status"
+                  ],
                   "name": "BorrowRecord_bookId_status_idx_0d7a5acd",
                   "prefix": "BorrowRecord_bookId_status_idx",
                   "unique": false
                 },
                 {
-                  "columns": ["status", "dueDate"],
+                  "columns": [
+                    "status",
+                    "dueDate"
+                  ],
                   "name": "BorrowRecord_status_dueDate_idx_ec56e113",
                   "prefix": "BorrowRecord_status_dueDate_idx",
                   "unique": false
                 },
                 {
-                  "columns": ["userId"],
+                  "columns": [
+                    "userId"
+                  ],
                   "name": "BorrowRecord_userId_idx_a489d58a",
                   "prefix": "BorrowRecord_userId_idx",
                   "unique": false
                 },
                 {
-                  "columns": ["userId", "status"],
+                  "columns": [
+                    "userId",
+                    "status"
+                  ],
                   "name": "BorrowRecord_userId_status_idx_e4a128ba",
                   "prefix": "BorrowRecord_userId_status_idx",
                   "unique": false
                 }
               ],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": []
             },
@@ -1168,11 +1391,147 @@
               "foreignKeys": [],
               "indexes": [],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": [
                 {
-                  "columns": ["name"]
+                  "columns": [
+                    "name"
+                  ]
+                }
+              ]
+            },
+            "Review": {
+              "columns": {
+                "bookId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "comment": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "rating": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "userId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Review_userId_idx_a489d58a"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Review"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Review_bookId_idx_3eec38a3"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "bookId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Review"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Book"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "bookId",
+                    "createdAt"
+                  ],
+                  "name": "Review_bookId_createdAt_idx_991a7081",
+                  "prefix": "Review_bookId_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "bookId"
+                  ],
+                  "name": "Review_bookId_idx_3eec38a3",
+                  "prefix": "Review_bookId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "bookId",
+                    "rating"
+                  ],
+                  "name": "Review_bookId_rating_idx_ef71f7d1",
+                  "prefix": "Review_bookId_rating_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userId"
+                  ],
+                  "name": "Review_userId_idx_a489d58a",
+                  "prefix": "Review_userId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "userId",
+                    "bookId"
+                  ]
                 }
               ]
             },
@@ -1269,17 +1628,25 @@
               "foreignKeys": [],
               "indexes": [],
               "primaryKey": {
-                "columns": ["id"]
+                "columns": [
+                  "id"
+                ]
               },
               "uniques": [
                 {
-                  "columns": ["email"]
+                  "columns": [
+                    "email"
+                  ]
                 },
                 {
-                  "columns": ["googleId"]
+                  "columns": [
+                    "googleId"
+                  ]
                 },
                 {
-                  "columns": ["githubId"]
+                  "columns": [
+                    "githubId"
+                  ]
                 }
               ]
             }
@@ -1301,19 +1668,34 @@
             },
             "AuditEntity": {
               "kind": "valueSet",
-              "values": ["USER", "BOOK", "BORROW_RECORD", "CATEGORY"]
+              "values": [
+                "USER",
+                "BOOK",
+                "BORROW_RECORD",
+                "CATEGORY",
+                "REVIEW"
+              ]
             },
             "AuditOutcome": {
               "kind": "valueSet",
-              "values": ["SUCCESS", "FAILURE"]
+              "values": [
+                "SUCCESS",
+                "FAILURE"
+              ]
             },
             "BorrowStatus": {
               "kind": "valueSet",
-              "values": ["BORROWED", "RETURNED"]
+              "values": [
+                "BORROWED",
+                "RETURNED"
+              ]
             },
             "Role": {
               "kind": "valueSet",
-              "values": ["ADMIN", "USER"]
+              "values": [
+                "ADMIN",
+                "USER"
+              ]
             }
           }
         },
@@ -1321,10 +1703,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "1ac67fa47891349fec27bdfd02793dfe7d93c7bca0b6f1c30eaa31228a506ab3"
+    "storageHash": "ec22d4a3d8a1e9d3d7d92af77322305950a6572e20fae876d127406db8ca8794"
   },
   "execution": {
-    "executionHash": "b5c0947dacbe6e62e44d09102569941a0bdc96702b9b1fa63eb46a12b9d921cc",
+    "executionHash": "b945d9f61b00e18d9e4824aa49cdd32f1d6db7d3795795009e7ee070671b5ec6",
     "mutations": {
       "defaults": [
         {
@@ -1367,6 +1749,17 @@
           },
           "ref": {
             "entry": "Category",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Review",
             "field": "id",
             "namespace": "public"
           }
